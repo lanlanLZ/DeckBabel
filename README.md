@@ -134,4 +134,4 @@ python -m unittest discover -s tests
 
 本仓库代码与文档按 MIT 协议开源，详见 [LICENSE](LICENSE)。所有提及的游戏原版文件、汉化译文、字体与补丁包均归各自开发者、译者与权利人所有；请使用正版游戏并遵守对应补丁作者的分发许可。本工具不分发游戏内容，也不绕过游戏或平台的安全、反作弊与在线校验机制。
 
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness) [![Powered by AGY](https://img.shields.io/badge/Powered%20by-AGY-3186FF?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIxLjc1IDIyLjYxYzEuMzQgMSAzLjM1LjMzIDEuNTEtMS41MUMxNy43MyAxNS43NCAxOC45IDEgMTIuMDQgMSA1LjE3IDEgNi4zNCAxNS43NC44MiAyMS4xYy0yLjAxIDIuMDEuMTcgMi41MSAxLjUxIDEuNTEgNS4xOS0zLjUyIDQuODYtOS43MiA5LjcxLTkuNzIgNC44NiAwIDQuNTIgNi4yIDkuNzEgOS43MnoiLz48L3N2Zz4%3D)](https://antigravity.google)
