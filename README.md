@@ -134,6 +134,4 @@ python -m unittest discover -s tests
 
 本仓库代码与文档按 MIT 协议开源，详见 [LICENSE](LICENSE)。所有提及的游戏原版文件、汉化译文、字体与补丁包均归各自开发者、译者与权利人所有；请使用正版游戏并遵守对应补丁作者的分发许可。本工具不分发游戏内容，也不绕过游戏或平台的安全、反作弊与在线校验机制。
 
-<p align="center">
-  <img alt="powered_by_dsh" src="https://img.shields.io/badge/powered_by_dsh-2E7FB0?style=for-the-badge&amp;labelColor=26221C">
-</p>
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
