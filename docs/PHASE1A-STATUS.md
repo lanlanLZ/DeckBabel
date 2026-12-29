@@ -59,6 +59,12 @@
 
 ## 尚未验证与后续边界
 
-- **尚未完成**：真实游戏目录安装与卸载、游戏内启动与中文渲染验收、真实玩家备份根、Decky 插件与游戏模式 UI、LAN 上传与二维码、字体重定向、启动项修改、运行时注入。
+- **尚未完成**：真实玩家备份根长期策略定稿、Decky 插件与游戏模式 UI、LAN 上传与二维码、字体重定向、启动项修改、运行时注入。
 - **尚未启动**：Phase 1B 的任何设计定稿或代码实现。
-- 后续待定事项见 [CONSENSUS.md](CONSENSUS.md)（v0.1 范围冻结、默认备份根位置、`.rpyc` 缓存清理策略、LAN 上传是否作为 Phase 1B 首项等）。当前口径仍是：**Phase 1A 离线核心在 SteamOS 临时沙箱中通过真实包与真实原版基线验证，不等同于真实游戏安装或游戏内运行验收。**
+- 后续待定事项见 [CONSENSUS.md](CONSENSUS.md)（默认备份根位置、LAN 上传作为 Phase 1B 首项等）。
+
+## 2026-12-30 真机游戏目录实装闭环验收（补充）
+
+- 在真实 Steam Deck（SteamOS `3.9.10` / Python `3.14.6` / `ext4`）上对 **A 类全部 4 款正版游戏**（SnowBot、ASAMU、Scheherazade 主包、Tales of Maana v1.2）完成了端到端真实游戏目录闭环：自动发现 Steam 库 → `dry-run` → `apply` → 实机启动游戏确认中文显示 → `rollback` / `recover` → 二次 `dry-run` 确认恢复至干净原版基线。
+- 实机运行 Ren'Py 游戏后暴露了 `cache_of_source` 派生 `.rpyc` 缓存再生导致 `status` 误报与 `rollback` 阻断的真实缺陷；已在 `core/tx_engine.py` 修复并补齐 2 项回归测试（本地全量 **91 tests OK**），且在实机上通过 `recover` 幂等恢复两款 Ren'Py 游戏至零残留。
+- 详尽记录与 Phase 1B 实机摸底（Decky 目录权限、`tomoon` `198.18.0.1` 代理虚拟网卡过滤需求）见 [deck-live-game-verification-2026-12-30.md](../research/deck-live-game-verification-2026-12-30.md)。

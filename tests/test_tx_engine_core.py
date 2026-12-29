@@ -228,6 +228,47 @@ class TransactionCoreTests(unittest.TestCase):
         self.assertEqual((fx.sb.game / "data" / "original.txt").read_bytes(), b"raced change")
         self.assertFalse((fx.sb.game / "data" / "added.pak").exists())
 
+    def test_regenerated_cache_of_source_status_and_rollback(self):
+        sb = Sandbox(self)
+        orig_rpyc = b"original compiled bytecode v0.7"
+        sb.write_game("game/existing.rpy", OLD)
+        sb.write_game("game/existing.rpyc", orig_rpyc)
+        actions = [
+            action_replace("payload/existing.rpy", "game/existing.rpy", OLD, REPLACED),
+            action_remove("game/existing.rpyc", None, cache_of_source=True),
+            action_add("payload/zz_cn.rpy", "game/zz_cn.rpy", NEW_RPY),
+            action_remove("game/zz_cn.rpyc", None, cache_of_source=True),
+        ]
+        m = base_manifest(actions, appid=2461990, preconditions=[{"type": "dir_exists", "path": "game"}])
+        p = sb.make_zip({"payload/existing.rpy": REPLACED, "payload/zz_cn.rpy": NEW_RPY}, add_manifest=m)
+        with ArchiveReader(p) as r:
+            manifest, _ = load_recipe_for_archive(r)
+        engine = TransactionEngine(StateStore(sb.state))
+        res = engine.apply(manifest, p, sb.game, sb.backups)
+        self.assertEqual([a["mode"] for a in res["actions"]], ["replace", "remove", "add", "noop_absent"])
+        # Simulate running the game: Ren'Py regenerates both .rpyc caches.
+        (sb.game / "game" / "existing.rpyc").write_bytes(b"recompiled from translated rpy")
+        (sb.game / "game" / "zz_cn.rpyc").write_bytes(b"compiled from newly added zz_cn.rpy")
+        st = engine.status(2461990)
+        self.assertEqual(st["status"], "installed")
+        self.assertEqual(st["modified_targets"], [])
+        rb = engine.rollback(2461990, purge_backup=True)
+        self.assertEqual(rb["status"], "rolled_back")
+        self.assertEqual((sb.game / "game" / "existing.rpy").read_bytes(), OLD)
+        self.assertEqual((sb.game / "game" / "existing.rpyc").read_bytes(), orig_rpyc)
+        self.assertFalse((sb.game / "game" / "zz_cn.rpy").exists())
+        self.assertFalse((sb.game / "game" / "zz_cn.rpyc").exists())
+
+    def test_non_cache_removed_target_reappearance_still_refuses_rollback(self):
+        fx = TxFixture(self)
+        fx.apply()
+        # data/stale.dat is a non-cache remove_if_exists target: unexpected file must still fail closed.
+        (fx.sb.game / "data" / "stale.dat").write_bytes(b"unexpected foreign file")
+        self.assertEqual(fx.engine.status(APPID)["status"], "modified_externally")
+        with self.assertRaises(RecoveryError) as cm:
+            fx.engine.rollback(APPID)
+        self.assertEqual(cm.exception.code, "ROLLBACK_CONFLICT")
+
 
 class CrashRecoveryTests(unittest.TestCase):
     APPLY_EVENTS = [

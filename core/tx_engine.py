@@ -669,7 +669,9 @@ class TransactionEngine:
             for a in reversed(actions):
                 idx = a["index"]
                 mode = a["mode"]
-                if mode in {"noop_existing", "noop_absent"}:
+                if mode == "noop_existing":
+                    continue
+                if mode == "noop_absent" and not a.get("cache_of_source"):
                     continue
                 target_rel = a["target"]
                 g = guard_path(root, target_rel, field=f"actions[{idx}].target", allow_missing_parents=True)
@@ -709,14 +711,33 @@ class TransactionEngine:
                     self._tick(f"rollback_after_replace_before_UNDO_OK_{idx}")
                     self.store.append(tx_id, {"event": "UNDO_OK", "index": idx, "action": "restore_backup", "target": target_rel})
                     self._tick(f"rollback_after_UNDO_OK_{idx}")
+                elif mode == "noop_absent":
+                    # cache_of_source=True: game engines (e.g. Ren'Py) compile
+                    # bytecode caches (.rpyc) from newly added source files at
+                    # runtime. Remove regenerated regular cache files so
+                    # rollback leaves zero residue.
+                    if g.exists:
+                        if not stat.S_ISREG(g.stat.st_mode):
+                            raise RecoveryError(
+                                f"regenerated cache target is not a regular file; refusing rollback: {target_rel}",
+                                code="ROLLBACK_CONFLICT",
+                            )
+                        os.unlink(g.path)
+                        fsync_dir(g.path.parent)
+                        self._tick(f"rollback_after_unlink_before_UNDO_OK_{idx}")
+                        self.store.append(tx_id, {"event": "UNDO_OK", "index": idx, "action": "remove_generated_cache", "target": target_rel})
+                        self._tick(f"rollback_after_UNDO_OK_{idx}")
                 elif mode == "remove":
                     original = a["original_sha256"]
                     if g.exists:
-                        if not stat.S_ISREG(g.stat.st_mode) or sha256_file(g.path) != original:
+                        if not stat.S_ISREG(g.stat.st_mode):
                             raise RecoveryError(f"removed target path now holds unexpected content; refusing rollback: {target_rel}", code="ROLLBACK_CONFLICT")
-                        self._cleanup_own_temp(g.path.parent / f".deckpatch.restore.tmp.{tx_id}.{idx}")
-                        self.store.append(tx_id, {"event": "UNDO_SKIPPED", "index": idx, "reason": "already_original"})
-                        continue
+                        if sha256_file(g.path) == original:
+                            self._cleanup_own_temp(g.path.parent / f".deckpatch.restore.tmp.{tx_id}.{idx}")
+                            self.store.append(tx_id, {"event": "UNDO_SKIPPED", "index": idx, "reason": "already_original"})
+                            continue
+                        if not a.get("cache_of_source"):
+                            raise RecoveryError(f"removed target path now holds unexpected content; refusing rollback: {target_rel}", code="ROLLBACK_CONFLICT")
                     self._restore_backup(root, tx_id, a, backup_tx_dir, idx)
                     self._tick(f"rollback_after_replace_before_UNDO_OK_{idx}")
                     self.store.append(tx_id, {"event": "UNDO_OK", "index": idx, "action": "restore_backup", "target": target_rel})
@@ -904,6 +925,8 @@ class TransactionEngine:
                     if not g.exists or not stat.S_ISREG(g.stat.st_mode) or sha256_file(g.path) != a["new_sha256"]:
                         modified.append(a["target"])
                 elif g.exists:
+                    if a.get("cache_of_source") and stat.S_ISREG(g.stat.st_mode):
+                        continue
                     modified.append(a["target"])
             if modified:
                 status = "modified_externally"
