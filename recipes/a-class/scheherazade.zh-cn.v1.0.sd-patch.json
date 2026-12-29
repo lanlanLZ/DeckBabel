@@ -1,0 +1,965 @@
+{
+  "schema_version": 1,
+  "id": "sd-l10n.scheherazade.zh-cn.v1",
+  "name": "1931: Scheherazade 简体中文汉化 v1.0（外部配方）",
+  "version": "1.0.0",
+  "appid": 334850,
+  "platforms": [
+    "proton"
+  ],
+  "category": "A",
+  "target_builds": [],
+  "license": {
+    "translations": "未在本地归档中确认开放许可；仅用于本地自有发布包核验，不随仓库分发译文。",
+    "code": "字体按 SIL OFL 1.1（见包内 LICENSE-OFL.txt）；其余许可见包内使用说明；仅本地验证。",
+    "notice": "配方只含映射与 SHA-256，不含补丁或游戏字节；不执行包内安装脚本。",
+    "source": "Scheherazade_CN_v1.0.zip + LICENSE-OFL.txt（Noto Sans SC）"
+  },
+  "preconditions": [
+    {
+      "type": "dir_exists",
+      "path": "game"
+    },
+    {
+      "type": "file_exists",
+      "path": "Scheherazade.exe"
+    }
+  ],
+  "actions": [
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/fonts/cn.ttf",
+      "target": "game/fonts/cn.ttf",
+      "sha256": "611176399c2197d1dd05b297c65e020078723cb886823a4371ade163d0735124"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/fonts/cn_bold.ttf",
+      "target": "game/fonts/cn_bold.ttf",
+      "sha256": "80abe85762b2eb1132cdf5527d2266e774b2ac88ce7b26c8d5ffe1c32b810810"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/anna.rpy",
+      "target": "game/tl/chinese/anna.rpy",
+      "sha256": "eba4711d4b1a5c70b8d07f0acfde3877ce082ea7ee3766b3f6e0127e9e93bb16"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/australia.rpy",
+      "target": "game/tl/chinese/australia.rpy",
+      "sha256": "3ef477f8f387fcca2f23f342628d665cbf48ceab9c76fb7f16bc825fa96ede9a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/australia_main.rpy",
+      "target": "game/tl/chinese/australia_main.rpy",
+      "sha256": "9332262c161925b1c3a014d8fdb958d3b136287ae12ad77baa81229c7d47cc81"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/australia_main_hubs.rpy",
+      "target": "game/tl/chinese/australia_main_hubs.rpy",
+      "sha256": "f14407c7890d8edfa185f8ccf911d1a49b7482734d85b500726bff55baf3fa3f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/biggles.rpy",
+      "target": "game/tl/chinese/biggles.rpy",
+      "sha256": "7e2da04e6ff4ffc15fb245607af8068d60c6f5d804fa6474c5b8c766fca80938"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/birthdays.rpy",
+      "target": "game/tl/chinese/birthdays.rpy",
+      "sha256": "581cf9885431c6a3d54d531000b045ec83c0cb8a978ede89f89c27b35bc73c02"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/cappadocia.rpy",
+      "target": "game/tl/chinese/cappadocia.rpy",
+      "sha256": "970646fdf15026a5799ed0c13b7b28430e431f4269f5d582e82c30eae230f17d"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/christmas_hub.rpy",
+      "target": "game/tl/chinese/christmas_hub.rpy",
+      "sha256": "98bae8368de245d4da6b236f9ceeddf3e482d9ed8b8822dfd9a00dc06b8a3b9e"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/common.rpy",
+      "target": "game/tl/chinese/common.rpy",
+      "sha256": "6b0e89b8a05f03a7be9e82079cab7cf8f7d780058d3e99de4347e87dd254a847"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/cotton_club.rpy",
+      "target": "game/tl/chinese/cotton_club.rpy",
+      "sha256": "3ce51f0926e642fd6a24629f8166fc7b0a22219c36526b990e381742dffb36e0"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/cotton_club_extras_afterno.rpy",
+      "target": "game/tl/chinese/cotton_club_extras_afterno.rpy",
+      "sha256": "7d683730e35b9b08e6066a127eaecd681fef617c570c1535ff2b1bd118aebe48"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/depression.rpy",
+      "target": "game/tl/chinese/depression.rpy",
+      "sha256": "d6b27cbc754211723eff237e250200983f4db1eda3d9139f3c8446c521fe43c4"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/easter_hub.rpy",
+      "target": "game/tl/chinese/easter_hub.rpy",
+      "sha256": "3c97f70705652e5d45160cd866601c10a0f1f6055d5dc1d3d1e2a36bb7996ffd"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/egypt.rpy",
+      "target": "game/tl/chinese/egypt.rpy",
+      "sha256": "b6a99d110ef8f02f8733a0a4efc5bc3910d96ffbac0b2f8e7b06a2247fd5017c"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/egypt_main.rpy",
+      "target": "game/tl/chinese/egypt_main.rpy",
+      "sha256": "8aa9e067772f8cc91faf8608910e260fd2b8cca59f3598247cc0cd351ed41699"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/egypt_main_hubs.rpy",
+      "target": "game/tl/chinese/egypt_main_hubs.rpy",
+      "sha256": "b04d03dc9fdf018571103a9c2946b5688fe3b1e885e1bbc34f10a47991b05ae6"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/embark_depart.rpy",
+      "target": "game/tl/chinese/embark_depart.rpy",
+      "sha256": "5544b6b01f68fa898cbc3e82cd09b189111257fd2c0e0e71da8b48a49d6c82b8"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/end_interview.rpy",
+      "target": "game/tl/chinese/end_interview.rpy",
+      "sha256": "506949d1d05dd3fca2652b6031e0822ebe3adce7310d3a41fdc0f5802d171df3"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/end_presents.rpy",
+      "target": "game/tl/chinese/end_presents.rpy",
+      "sha256": "c4a974cdf9847bce5b27313818f562da2213758762d4e61861c5a8dc0e654022"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/ending.rpy",
+      "target": "game/tl/chinese/ending.rpy",
+      "sha256": "3d1a4ba8b7e6ff6b7afb6484b66d6a987507b9f3306c4e66dbc4ec267103f00a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/evelyn.rpy",
+      "target": "game/tl/chinese/evelyn.rpy",
+      "sha256": "a75b5b9f1d2416a46a03a29bf76fc59e00ce0e25790b5d477770be312a53d547"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/events.rpy",
+      "target": "game/tl/chinese/events.rpy",
+      "sha256": "b3844390f7eeaa6a4cb859c349f0e7de0d309c08145671d86999c25d4dbed57a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/f_main.rpy",
+      "target": "game/tl/chinese/f_main.rpy",
+      "sha256": "4b18470c1580cfa2e1178b91031026b763309b0ede1444f1c1b440050131d19a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/f_romance_ending.rpy",
+      "target": "game/tl/chinese/f_romance_ending.rpy",
+      "sha256": "80f908e494257c0f7e308abaf444f44ca105ad0b281283051ada7f281f201f1a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fa.rpy",
+      "target": "game/tl/chinese/fa.rpy",
+      "sha256": "455157c61db6c56fd76c2494ac5519601e2a75d56e1753573d1396d1adc9d882"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fa_extras_yesrivalaus.rpy",
+      "target": "game/tl/chinese/fa_extras_yesrivalaus.rpy",
+      "sha256": "cc2c33e6b8c3bb527a13314fea4cb8fb02f24f735f5b2af1578e726b607687ad"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fe.rpy",
+      "target": "game/tl/chinese/fe.rpy",
+      "sha256": "dacb413eda023e2bf13d841dcbedc148e0c9d4ea005b1d1989d7ab0baaf8d7c6"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fh.rpy",
+      "target": "game/tl/chinese/fh.rpy",
+      "sha256": "57242dfbbebcd15410596208a9e711e47bad1743beabde76716113a7bf0e2b79"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fi.rpy",
+      "target": "game/tl/chinese/fi.rpy",
+      "sha256": "5f53ab22e622fafef6d7b1d5545861e20990a209a8b3a94f93d9533d7eb84cfa"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/film_industry.rpy",
+      "target": "game/tl/chinese/film_industry.rpy",
+      "sha256": "368f8a804cf96a3e6e8b676b8efc63bb68d3403db1f89367ede2ce6a2c117f27"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fno.rpy",
+      "target": "game/tl/chinese/fno.rpy",
+      "sha256": "1f945c0c85bef570c4e1f99cd4287b6fc65492bf722c9f431c9f0e350ee1f282"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/football.rpy",
+      "target": "game/tl/chinese/football.rpy",
+      "sha256": "46a0a864e021b4678348fd4f94c116b8549f16b787473bc7bb290ffdb51c784b"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fountain.rpy",
+      "target": "game/tl/chinese/fountain.rpy",
+      "sha256": "61851517d9d9d99ca8c238e48644fbd13167c342c0df04192a3635b238caad64"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/fp.rpy",
+      "target": "game/tl/chinese/fp.rpy",
+      "sha256": "42f07c469e0c9190ae25888204ab4133e8c554149b9f7ef848eaa2cc978a76fb"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/ft.rpy",
+      "target": "game/tl/chinese/ft.rpy",
+      "sha256": "f8b0a9a3fdcfa23c3a8ef83b092e7b55549af21a6ff828406b68add7accd6aad"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/great_game.rpy",
+      "target": "game/tl/chinese/great_game.rpy",
+      "sha256": "ccc537b96dfbc6f64a8f12bbaaf03a9da553d902f46115fb34c54f46ce377348"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/holidays_main.rpy",
+      "target": "game/tl/chinese/holidays_main.rpy",
+      "sha256": "cb53debb60488befccfe78f9a25836bc0ae95cbef9e4ae36d00e9645b3e4c84e"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/india_main.rpy",
+      "target": "game/tl/chinese/india_main.rpy",
+      "sha256": "f438684bf01e731c83901a373b4121b1e42fed34cda22f0d7aec531c935096de"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/india_main_hub.rpy",
+      "target": "game/tl/chinese/india_main_hub.rpy",
+      "sha256": "5d39fadfd52a07919ce18740828c0433c0954c09dd085d648ae767ebd9073510"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/india_standalone.rpy",
+      "target": "game/tl/chinese/india_standalone.rpy",
+      "sha256": "3689d6f6ae61ffbbe6e74387f8cd964efed5f3aee9c1ace90d716593831e8ba9"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/louisiana.rpy",
+      "target": "game/tl/chinese/louisiana.rpy",
+      "sha256": "1e6b1766caffe678e6f5a9f8a402def9cc008682d05e4dd4b1ba1b3598b02579"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/main.rpy",
+      "target": "game/tl/chinese/main.rpy",
+      "sha256": "9a2e17083becbc11bd3edc63add5d2b4407b31064b6b728e6166bf53c5713e0a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/main_story.rpy",
+      "target": "game/tl/chinese/main_story.rpy",
+      "sha256": "6ec1f35d6834165419147c9b92725163880226085a8f8b84c3c1b8d5f64db8ae"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_australia.rpy",
+      "target": "game/tl/chinese/mummy_australia.rpy",
+      "sha256": "d842d86fc1288819982bcd99e3d845109f66a00de2aa688ec87587efc60255d9"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_christmas.rpy",
+      "target": "game/tl/chinese/mummy_christmas.rpy",
+      "sha256": "277734f0acb8f810031ebc2f993159626d4354c1ecc3a62a92462de444438ac8"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_easter.rpy",
+      "target": "game/tl/chinese/mummy_easter.rpy",
+      "sha256": "ec138d168743b9eb1ad516c741dbbb3033030bf88143dd342ee60b06ce26b29a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_egypt.rpy",
+      "target": "game/tl/chinese/mummy_egypt.rpy",
+      "sha256": "8ee42d021eaf0b6f9b5fafed007a7efc1d22182f4f2ad368ef878c817eaab68b"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_india.rpy",
+      "target": "game/tl/chinese/mummy_india.rpy",
+      "sha256": "a8a742492806a4d4ac79a0004c48e4d5b3afe6be7a60e08c92010b4f3375365c"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_kheper_extra.rpy",
+      "target": "game/tl/chinese/mummy_kheper_extra.rpy",
+      "sha256": "d0e366b379a0991daf73e01a8be8c59f507e59d779bbd3384927728df14611a0"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_main.rpy",
+      "target": "game/tl/chinese/mummy_main.rpy",
+      "sha256": "2d6680cd49932eb46e707d4ba8e1bee7883643a8a2b88ec4963253357d6bc708"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_new_orleans.rpy",
+      "target": "game/tl/chinese/mummy_new_orleans.rpy",
+      "sha256": "8b8c522b93f873f2d93d566bb5ab8440961a56213905e66e69da8d443aaee52f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_peru.rpy",
+      "target": "game/tl/chinese/mummy_peru.rpy",
+      "sha256": "b90f16ff210e033863d522df35bbfc5f8ee883302b431f92cdae4b6f8368cee3"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_romance_ending.rpy",
+      "target": "game/tl/chinese/mummy_romance_ending.rpy",
+      "sha256": "175dca6e16a0bd4de8835724fe4e8ed6f718ccbbda4d8939747480d792f24029"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/mummy_turkey.rpy",
+      "target": "game/tl/chinese/mummy_turkey.rpy",
+      "sha256": "0bbbd34335e7fe0b50d366b9245897c08503248a8374340184c6ee0329e1d50f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/new_orleans_main.rpy",
+      "target": "game/tl/chinese/new_orleans_main.rpy",
+      "sha256": "b046d47c5a9351cec2e048478ded1d13777af1d701f0f136f5c30a98115ef031"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/new_orleans_main_hub.rpy",
+      "target": "game/tl/chinese/new_orleans_main_hub.rpy",
+      "sha256": "e47a2fd8113f7cbea560797e88956cf2fe0e872e450d0f6f13ffd0f81271ea0f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/new_york_library.rpy",
+      "target": "game/tl/chinese/new_york_library.rpy",
+      "sha256": "25923d0874fb99f8ffacb79ea67f3b785b75d597e2cd60f236c918461a59cd2b"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/new_york_state.rpy",
+      "target": "game/tl/chinese/new_york_state.rpy",
+      "sha256": "169f147ba3a2136d3a78dcc37f943ad52f04e9f0bd2614617f07972c4d098e98"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/peru.rpy",
+      "target": "game/tl/chinese/peru.rpy",
+      "sha256": "3d9b97bf05fe58273ccd622524df8cdf2338e48c2bb225a86f1e9c56bc44defb"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/peru_main.rpy",
+      "target": "game/tl/chinese/peru_main.rpy",
+      "sha256": "90c582d83f89c2641d44289e9bd4655dd9a8cd049f745c1612c4596a8038f085"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/peru_main_hub.rpy",
+      "target": "game/tl/chinese/peru_main_hub.rpy",
+      "sha256": "989992236680c231e8a04ee92fc339eeebd53751f9b4c8c6c04577e6c35cd4d5"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/platypus.rpy",
+      "target": "game/tl/chinese/platypus.rpy",
+      "sha256": "10d2a43cb36b24cceaeda6aeaa83f559c9e5ca8f4b9fd725408eac17b449d645"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/platypus_extras_yesrivalaus.rpy",
+      "target": "game/tl/chinese/platypus_extras_yesrivalaus.rpy",
+      "sha256": "063629f9b7bef18d3441e6e6f47aa08e8f1d50bdd98f6337c6efe9099eeb72f7"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_australia.rpy",
+      "target": "game/tl/chinese/professor_australia.rpy",
+      "sha256": "bb62c613552dfe61799b0ba40a14717774b4c0d6c1ef35548b747d9df9c40a98"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_egypt.rpy",
+      "target": "game/tl/chinese/professor_egypt.rpy",
+      "sha256": "f9b1439abd255530471231b5fe96dd62e5766b7601332a8ac6b15b4e03b975e0"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_holidays.rpy",
+      "target": "game/tl/chinese/professor_holidays.rpy",
+      "sha256": "be89e9fdec2ea2845ac4769bc2f465740c8fa1b9ff74b7f769cb829c7ffc2110"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_india.rpy",
+      "target": "game/tl/chinese/professor_india.rpy",
+      "sha256": "4f550ecccbcef9200974b45a33dd8020ca04be2530e4b4a262d457fbac4b8403"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_main.rpy",
+      "target": "game/tl/chinese/professor_main.rpy",
+      "sha256": "0ea6895d58860e1dc5249646c8ccad77e6e9cf4927532adf98c1bc65b8327e98"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_new_orleans.rpy",
+      "target": "game/tl/chinese/professor_new_orleans.rpy",
+      "sha256": "0d06c0915004fcc18789aa8da960aff83f52c6e9c3891896bdaae47658b5f6e3"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_peru.rpy",
+      "target": "game/tl/chinese/professor_peru.rpy",
+      "sha256": "97a09292d9dd88c12ad9215ed9f1701fdac24dfb8c1ec98daf8cb6847205f0f0"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_romance_endings.rpy",
+      "target": "game/tl/chinese/professor_romance_endings.rpy",
+      "sha256": "0d3bf48df1442bc5c6f850252e70cf1e920731273ff1fce4ea2fb1ac557ba50f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/professor_turkey.rpy",
+      "target": "game/tl/chinese/professor_turkey.rpy",
+      "sha256": "57fc39bd15fca7215a1c2d68acc6a44d78361e065b88e439d1e1a93c1c5c5521"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/prohibition.rpy",
+      "target": "game/tl/chinese/prohibition.rpy",
+      "sha256": "6e9f4066d436f8d1188efd3d15b0675b146295fda7b19acc71fcd49185b7e105"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_australia.rpy",
+      "target": "game/tl/chinese/rival_australia.rpy",
+      "sha256": "9d31fd67b7c88d7784cf8c3b57b4f922118c8f078c6e4ca816d257055995bb17"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_christmas.rpy",
+      "target": "game/tl/chinese/rival_christmas.rpy",
+      "sha256": "ba101757ae258f25723282691a397ab76d88fbf9beed61aa6523fa4d3b381b9d"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_easter.rpy",
+      "target": "game/tl/chinese/rival_easter.rpy",
+      "sha256": "4f2755696dbed34a6d92a07aba2c1cf882bfee6aa6ec375534892c6f1505300e"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_egypt.rpy",
+      "target": "game/tl/chinese/rival_egypt.rpy",
+      "sha256": "e1a4f9a134a6901f27335cc44329845e317b8eacf98101ee039076d82bdbe679"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_india.rpy",
+      "target": "game/tl/chinese/rival_india.rpy",
+      "sha256": "8bc0b9b00efe4471be0ef9d4f9e581bed37edd58ce356588c088b971b208b678"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_new_orleans.rpy",
+      "target": "game/tl/chinese/rival_new_orleans.rpy",
+      "sha256": "93ea38c1d9af15c49b1881f3ab5e1c9815298bd87368a62854ea97b06424a50f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_peru.rpy",
+      "target": "game/tl/chinese/rival_peru.rpy",
+      "sha256": "2a0533eb1b2e5467d40765cfd4d3cb58e38a4cfcc2f4d03e6241c0aec39dd019"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_romance.rpy",
+      "target": "game/tl/chinese/rival_romance.rpy",
+      "sha256": "de3243b91950b4a135013bbf6d5928640eaae9d26f19c3459466db0247216691"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_romance_decisions.rpy",
+      "target": "game/tl/chinese/rival_romance_decisions.rpy",
+      "sha256": "3502fb31c0eae784de8df08a20a0961f5f6605a372f540dddd27b68298d6d86a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_romance_ending.rpy",
+      "target": "game/tl/chinese/rival_romance_ending.rpy",
+      "sha256": "6d0b2ff13b32f3355cd70a4b74e14c50c70e669c57b1a0d4ef21e75d7b1c67ff"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/rival_turkey.rpy",
+      "target": "game/tl/chinese/rival_turkey.rpy",
+      "sha256": "2a0ff2003ed25b2b935027d079279b825c81d6d7d15c0fbdd3051e8d3ab9dd79"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-april1931.rpy",
+      "target": "game/tl/chinese/scenelets-april1931.rpy",
+      "sha256": "3d1e2fc9622e3159f4f43e0b1bc48be64ffe114923831f9cf04c8506c8c5ec3e"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-august1930.rpy",
+      "target": "game/tl/chinese/scenelets-august1930.rpy",
+      "sha256": "47611581b78b89c78cbcb30dfde4cc8558e8ea230a454ddbd92597adff607d93"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-december1930.rpy",
+      "target": "game/tl/chinese/scenelets-december1930.rpy",
+      "sha256": "8ab7d6a9985ef2c570ccf705dacce2d737b7136382ae813099fec178f0c2500e"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-february1931.rpy",
+      "target": "game/tl/chinese/scenelets-february1931.rpy",
+      "sha256": "c5638a6738e429135fbb9ff09a19e445d548094c58d2dc1b26a43186321ae58a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-january1931.rpy",
+      "target": "game/tl/chinese/scenelets-january1931.rpy",
+      "sha256": "e6f793c2b58abeb1af675fa04319816b233ed28fba1e640997eb2d66c3fc55ab"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-july1930.rpy",
+      "target": "game/tl/chinese/scenelets-july1930.rpy",
+      "sha256": "1bf9971aa596670b81ce4985535948380ab9bf121283c76e267d1e735fc97dfb"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-july1931.rpy",
+      "target": "game/tl/chinese/scenelets-july1931.rpy",
+      "sha256": "19247a42cacac1af43e52f38d5e7afbff6d586cf654a06ea464a2466e0986b63"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-june1930.rpy",
+      "target": "game/tl/chinese/scenelets-june1930.rpy",
+      "sha256": "399ca70c22d601a1edf8042f71868b7aab801447ad0954859b4312039336c8c2"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-march1931.rpy",
+      "target": "game/tl/chinese/scenelets-march1931.rpy",
+      "sha256": "ea22b7b6a93f98b2ca4ca7d2ca8ee777c534cb5b8f97b200cb37ea874cda816c"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-may1931.rpy",
+      "target": "game/tl/chinese/scenelets-may1931.rpy",
+      "sha256": "dd9a9edb9742c3f7f71b1982b00dd11f74142f85eab9155b7a4e779c19c15774"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-november1930.rpy",
+      "target": "game/tl/chinese/scenelets-november1930.rpy",
+      "sha256": "0e465e1db72e55492d7f1c51720c4b88dba5d7edcd7e73e30714e00452c27e66"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-october1930.rpy",
+      "target": "game/tl/chinese/scenelets-october1930.rpy",
+      "sha256": "e1ed0d9096deb39eabac28093fb3137945834426fe982bd636d98092c8f7e537"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/scenelets-september1930.rpy",
+      "target": "game/tl/chinese/scenelets-september1930.rpy",
+      "sha256": "cfa62e798475b26fe8132f2b32a2d6b9815d27eda95ca4beda12eeaf979bf218"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/script.rpy",
+      "target": "game/tl/chinese/script.rpy",
+      "sha256": "071209493b676e997e850ab0917ad1aab919d0bc5073eccc4f9f2720d1122bc8"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_australia.rpy",
+      "target": "game/tl/chinese/spy_australia.rpy",
+      "sha256": "7033e4c48e94f13c3d44457d6f3587d97ddfe85b77e22887b049a8de52b90037"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_australia_extras.rpy",
+      "target": "game/tl/chinese/spy_australia_extras.rpy",
+      "sha256": "b2679d94e6ccc36bc9d79c32c15a94012ce809196114a5ae5a062dba16151bac"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_egypt.rpy",
+      "target": "game/tl/chinese/spy_egypt.rpy",
+      "sha256": "2994983b7309f9ddaabfbd5b289d23558ac088b302d9aee523be566d682832a4"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_egypt_extras.rpy",
+      "target": "game/tl/chinese/spy_egypt_extras.rpy",
+      "sha256": "e754b4310702a8f6f001f57dadae6838944a372906550d25f66a291d8c434cc5"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_holidays.rpy",
+      "target": "game/tl/chinese/spy_holidays.rpy",
+      "sha256": "ebd9d08bfef42e11a50959ee2caad3dc6ddf25438f16f794e8a3dcb1a813d23e"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_india.rpy",
+      "target": "game/tl/chinese/spy_india.rpy",
+      "sha256": "7cb6f4cee18b07f7cf45c0009664f7e5b434b8df0081cc5c20390231ab66afb1"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_main.rpy",
+      "target": "game/tl/chinese/spy_main.rpy",
+      "sha256": "4dece6c41a9d7d54c3141f0efd55b6dde3ff06d81875e13178f10a0b3a4ef723"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_new_orleans.rpy",
+      "target": "game/tl/chinese/spy_new_orleans.rpy",
+      "sha256": "d516f0b787c34289b3751f3402c83b3cae7d99800a23708155de8abdc79b571a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_new_orleans_extras.rpy",
+      "target": "game/tl/chinese/spy_new_orleans_extras.rpy",
+      "sha256": "5d95357f09a9ba000b9fca5a52e7551a73a0cd173fa28c758bc1e75a96a7f338"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_peru.rpy",
+      "target": "game/tl/chinese/spy_peru.rpy",
+      "sha256": "d7601c43ab8ab90f2fd480621abaa77c2ae774d58dd9c2cbac9b1ad14f1fa36a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_peru_extras.rpy",
+      "target": "game/tl/chinese/spy_peru_extras.rpy",
+      "sha256": "774af60d455d5db732a68003b31b6bb49a1d727b339c41b321e17a7cde6526d5"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_turkey.rpy",
+      "target": "game/tl/chinese/spy_turkey.rpy",
+      "sha256": "2658be2eabe942037bbe0f6e3c6640049ccf31071aa5676eddc2640da7b37eb5"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/spy_turkey_extras.rpy",
+      "target": "game/tl/chinese/spy_turkey_extras.rpy",
+      "sha256": "ac789cd44d8c7c70592269a3734af0bc8c2c6b25a44ca80ef9b0a38ec4dc4d3d"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/steamwks.rpy",
+      "target": "game/tl/chinese/steamwks.rpy",
+      "sha256": "8cee08bdc81dd8817d19fbb1cb22b028015c37a55e25aa259f0b8e5873e24207"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_action.rpy",
+      "target": "game/tl/chinese/strings_action.rpy",
+      "sha256": "ebc20deb5afb9764fbcef4e2dda3eaafb6a687be5314f647dde462af0e5154b5"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_action_extra.rpy",
+      "target": "game/tl/chinese/strings_action_extra.rpy",
+      "sha256": "9e98f36c9e08f2159a18f270e17221007f136e8ad12ca30664ffa88603d3ae46"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_add.rpy",
+      "target": "game/tl/chinese/strings_add.rpy",
+      "sha256": "398919e6f92cd3d97baf9389d34e9cbe6d0fb99f772d032ae987624d964ece0f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_add2.rpy",
+      "target": "game/tl/chinese/strings_add2.rpy",
+      "sha256": "03c18a6e07af098b71f3abc11929c80253faec3518fc4a8ade7f76322e61a06d"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_code.rpy",
+      "target": "game/tl/chinese/strings_code.rpy",
+      "sha256": "9060150cca62a2059635ef9725db4fe5a79d7e152e2d95a2cd6c0d84560a122b"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_credits.rpy",
+      "target": "game/tl/chinese/strings_credits.rpy",
+      "sha256": "13b19a89cc3eb84746b53ff5054b596bb5a078db4ab0affe20cb61a10b850493"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_extra.rpy",
+      "target": "game/tl/chinese/strings_extra.rpy",
+      "sha256": "fd6e862c77fb9d8c6c3c40dea64ba50dfd14736ae2f2a11078aa830eb9302d96"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_final.rpy",
+      "target": "game/tl/chinese/strings_final.rpy",
+      "sha256": "fe54748199d85f685515d110353cd7584e340d13734f37452025dc223b521c02"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_journal.rpy",
+      "target": "game/tl/chinese/strings_journal.rpy",
+      "sha256": "a42be3813c68b799e31cea7cb12f0c5bf93627b5a882361ef2f4c9ef4b7501d6"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_locations.rpy",
+      "target": "game/tl/chinese/strings_locations.rpy",
+      "sha256": "8700e2b3f0c5bb85ef4438237c56c53451d333c5647c90953a4760a782228076"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_more.rpy",
+      "target": "game/tl/chinese/strings_more.rpy",
+      "sha256": "bf87448de257622bbb36c797360a7419859868cf695b715f7bdeb94df2ed51af"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_names_all.rpy",
+      "target": "game/tl/chinese/strings_names_all.rpy",
+      "sha256": "f76b5cea6723e41f69f081af9de945f1c748eabd1614c08de607b6c9c34a2003"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_names_extra.rpy",
+      "target": "game/tl/chinese/strings_names_extra.rpy",
+      "sha256": "b9b8f82104190c9083caab7da5e7dc1a08fcb56a7e01cb1ebb861c484028e9ab"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_news.rpy",
+      "target": "game/tl/chinese/strings_news.rpy",
+      "sha256": "13f54391a03297a5b54d6d72d50cca85a9a318837052cd89f21ebb56248633b7"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_random.rpy",
+      "target": "game/tl/chinese/strings_random.rpy",
+      "sha256": "a1cc41f8d9e1055887d12ab24a1c86aec859b69027d749ea53a8a56eaf23afef"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/strings_story.rpy",
+      "target": "game/tl/chinese/strings_story.rpy",
+      "sha256": "1b5953efd2df32ec50bab36280df48835ec3ae465c78b723ab5105aff1b718ad"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/subway_lost_city.rpy",
+      "target": "game/tl/chinese/subway_lost_city.rpy",
+      "sha256": "2deb4760e22e67c558adb275e686c9852718fb914d8c8d8228c40541e16e72d8"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/subway_theater_and_chaos.rpy",
+      "target": "game/tl/chinese/subway_theater_and_chaos.rpy",
+      "sha256": "dfdc9ab6e8a288dbdb31faa052fcf6dfd42c2ae9b89d13a123c450324fd2239a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/tester.rpy",
+      "target": "game/tl/chinese/tester.rpy",
+      "sha256": "7b49fd580c7f2f61a12140065beb7ee77dad29282e7bcc38e6753f10035460ce"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel01_to_Egypt.rpy",
+      "target": "game/tl/chinese/travel01_to_Egypt.rpy",
+      "sha256": "d583a64cda9abdf177eb212a53c843c484bed7fa4ef9ba22677e99f68b0fd3c8"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel02_from_Egypt.rpy",
+      "target": "game/tl/chinese/travel02_from_Egypt.rpy",
+      "sha256": "341705658a7ba6c5912227b7c1c4de80719a018c899b570b6943a8216733e6b3"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel03_to_Australia.rpy",
+      "target": "game/tl/chinese/travel03_to_Australia.rpy",
+      "sha256": "8bc6df4058f984f2a25f50c570cecfeea9fc17d23b1f0775e706d29f919f8366"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel04_from_Australia.rpy",
+      "target": "game/tl/chinese/travel04_from_Australia.rpy",
+      "sha256": "0b6a8f67bf0689194e052064314dada0c396a28f5085596e964c646f32116eae"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel05_to_India.rpy",
+      "target": "game/tl/chinese/travel05_to_India.rpy",
+      "sha256": "c21e9c2061bc89e941af68d9b8e7693e4bcb481dd641156b2f08c2dcbacda27a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel06_from_India.rpy",
+      "target": "game/tl/chinese/travel06_from_India.rpy",
+      "sha256": "45bf4c6fa41170126502ff519ba22927c37867da960e023023a367fe0b737323"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel07_to_Peru.rpy",
+      "target": "game/tl/chinese/travel07_to_Peru.rpy",
+      "sha256": "1519dc849b5685518ada1957aadf91a9529cf109afe973ec4c7d95fe6b8daf05"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel08_from_Peru.rpy",
+      "target": "game/tl/chinese/travel08_from_Peru.rpy",
+      "sha256": "35ca679b050239cb537f75d123215b02f83ba5ccb247ebd3a5e6581a2b34ee98"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel09_to_NewOrleans.rpy",
+      "target": "game/tl/chinese/travel09_to_NewOrleans.rpy",
+      "sha256": "ed4f4c3f1c05210c44dbd92cbd75d6cbabb7e9535d5a94b82c1a9dee3838d003"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel10_from_NewOrleans.rpy",
+      "target": "game/tl/chinese/travel10_from_NewOrleans.rpy",
+      "sha256": "74a450b52ba7ce52c02c92331ea9555e619b213099fa98d945b1b8661f97e2d2"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel11_to_Turkey.rpy",
+      "target": "game/tl/chinese/travel11_to_Turkey.rpy",
+      "sha256": "ed0dbc85fe34ad8d1b7db8a83da385cd7d744b04fc0b127b85b5819ddf2ff27b"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/travel12_from_Turkey.rpy",
+      "target": "game/tl/chinese/travel12_from_Turkey.rpy",
+      "sha256": "e9119f2c452a718a79b19281ebbcbfa56a45e83c5bc8f7a587058ffc246e085a"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/turkey_main_hub.rpy",
+      "target": "game/tl/chinese/turkey_main_hub.rpy",
+      "sha256": "c1ba9a2ea86591a42306b024c3cc88cb720122b5a67b08d6b2a12c9d4854ad24"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/turkey_main_norivalno.rpy",
+      "target": "game/tl/chinese/turkey_main_norivalno.rpy",
+      "sha256": "0e5f597c54e23a9bc9eb810db1a40ce55806f9dbd6e0e6c67b77c1496ea5e323"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/turkey_main_yesrivalno.rpy",
+      "target": "game/tl/chinese/turkey_main_yesrivalno.rpy",
+      "sha256": "9364b7d87e9a4c2a6541f97e55b7a416b9822fc25887906e7d1c7d9034ba3f60"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/turkey_standalone.rpy",
+      "target": "game/tl/chinese/turkey_standalone.rpy",
+      "sha256": "f5db5b37851adf90f7426600ef33f8750067927cc00e81ff1e7149d4caf42547"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/tutorial.rpy",
+      "target": "game/tl/chinese/tutorial.rpy",
+      "sha256": "732191392b7795a99f8b548d3d4ede53422935b5f26791217a99a6ae7e31e630"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/ui.rpy",
+      "target": "game/tl/chinese/ui.rpy",
+      "sha256": "4a2e311b416ff5d4de3d595a0b328726f892df57a51456c75b07ddb5263e02f4"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/tl/chinese/valentine.rpy",
+      "target": "game/tl/chinese/valentine.rpy",
+      "sha256": "8b596300bc574cde582c72b419eefa399f67bfd0425c896827f2b7b959d41406"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/zz_cn.rpy",
+      "target": "game/zz_cn.rpy",
+      "sha256": "ecbba9c463a947c9a54a22384559e7c1e9b9c03eec4d9903e283de6b69914689"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_CN_v1.0/game/zz_cn_patterns.rpy",
+      "target": "game/zz_cn_patterns.rpy",
+      "sha256": "786807baa9ccfb45cce3805ed4daf3f92866ae7015fc385773a3437f60a19d18"
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/zz_cn.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/zz_cn_patterns.rpyc",
+      "cache_of_source": true
+    }
+  ],
+  "notes": "真实包只读盘点：150 个 game/tl/chinese/*.rpy + 2 个字体 + 2 个 zz_cn 脚本，共 154 个新增文件；仅清理作者声明的两个旧 .rpyc 缓存；不改 exe/rpa/存档/成就，不执行安装脚本。原版文件无需提供哈希（全部为新增文件）。"
+}

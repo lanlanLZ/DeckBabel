@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "sd-l10n.scheherazade-fixpack.v1",
+  "name": "1931: Scheherazade 汉化 FixPack v1.0（外部配方）",
+  "version": "1.0.0",
+  "appid": 334850,
+  "platforms": [
+    "proton"
+  ],
+  "category": "A",
+  "target_builds": [],
+  "license": {
+    "translations": "3 个社区 rpyc 经开发商邮件授权（见包内 credits/CREDITS.md）；仅本地验证，不随仓库分发。",
+    "code": "FixPack 脚本许可见包内 README；配方仅本地测试。",
+    "notice": "配方只含映射与原版/补丁/增补文件的 SHA-256，不含任何补丁 rpyc/rpy 内容；须在原版游戏目录上使用。",
+    "source": "Scheherazade_FixPack_v1.0.zip"
+  },
+  "preconditions": [
+    {
+      "type": "dir_exists",
+      "path": "game"
+    },
+    {
+      "type": "file_exists",
+      "path": "Scheherazade.exe"
+    }
+  ],
+  "actions": [
+    {
+      "op": "replace_file",
+      "source": "Scheherazade_FixPack_v1.0/patches/game/end_interview.rpyc",
+      "target": "game/end_interview.rpyc",
+      "sha256": "9796da04813779ea63a0d1e55b331dfe60f115505a83ac25a545dfa7fd02a58f",
+      "expected_original_sha256": "6aaee7db57ce30b9d768b2148873bc47d00922059df835071f5a8f1ae62f7fbd"
+    },
+    {
+      "op": "replace_file",
+      "source": "Scheherazade_FixPack_v1.0/patches/game/inspirations.rpyc",
+      "target": "game/inspirations.rpyc",
+      "sha256": "57513b7e9c794907e6961e63842fe924e191f023fdfde54c77c42097b22b00ca",
+      "expected_original_sha256": "143984c1bd1ab1c38d0ca46e2048d1c6d157a6500fc3cdcee9bf7ec7888a66ce"
+    },
+    {
+      "op": "replace_file",
+      "source": "Scheherazade_FixPack_v1.0/patches/game/stats.rpyc",
+      "target": "game/stats.rpyc",
+      "sha256": "bcce20a3119eb8980d2dc2f920fd0f32464290c1a61cbe53a4da2db9479175d7",
+      "expected_original_sha256": "8f3dc5b7cc69b6fe075b7e5205de5dba8d881d291334f41e387b3ea3db21f414"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_FixPack_v1.0/patches/game/zz_fix.rpy",
+      "target": "game/zz_fix.rpy",
+      "sha256": "21c58f60383a874101a0064bc172db68fdee6e1ca8f1db1a1668f58c3444d30f"
+    },
+    {
+      "op": "add_file",
+      "source": "Scheherazade_FixPack_v1.0/patches/game/zz_display.rpy",
+      "target": "game/zz_display.rpy",
+      "sha256": "754397a8a8a9bf61d2bbfa0b55638fe6d68a0cb64367332b53ccbdb6e0fb7445"
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/zz_fix.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/zz_display.rpyc",
+      "cache_of_source": true
+    }
+  ],
+  "notes": "真实包只读盘点：替换 3 个原版 rpyc（expected_original_sha256 来自包内 original/game，与 SHA256SUMS.txt 一致）；新增 zz_fix.rpy、zz_display.rpy；清理对应旧缓存 .rpyc。与汉化主包独立，不合并安装。"
+}

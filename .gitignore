@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+.dsh_tmp/
+state/
+
+# Temporary collaboration review bundles and diffs
+research/*-bundle.md
+research/*.diff
+
+# Early design drafts and internal collaboration notes (kept locally)
+docs/draft-gemini-v0.1.md
+docs/dsh-review-round1.md
+docs/rfc-v0.2.md
+docs/COLLAB.md

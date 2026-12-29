@@ -1,0 +1,139 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" width="120" height="120" alt="DeckBabel 纸墨图标">
+</p>
+
+<h1 align="center">DeckBabel</h1>
+
+<p align="center">面向 Steam Deck 的声明式、事务型游戏汉化补丁工具</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-3F8F5E?style=for-the-badge&amp;labelColor=26221C">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/PYTHON-3.10%2B-2E7FB0?style=for-the-badge&amp;labelColor=26221C">
+  <img alt="Tests: 89 passing" src="https://img.shields.io/badge/TESTS-89%20PASSED-3F8F5E?style=for-the-badge&amp;labelColor=26221C">
+  <img alt="Dependencies: 0" src="https://img.shields.io/badge/DEPENDENCIES-0-B98423?style=for-the-badge&amp;labelColor=26221C">
+  <img alt="Phase 1A" src="https://img.shields.io/badge/STAGE-PHASE%201A-B98423?style=for-the-badge&amp;labelColor=26221C">
+</p>
+
+<p align="center">
+  <img src="docs/assets/overview.svg" width="100%" alt="DeckBabel Phase 1A 概览：0 第三方依赖、89 项测试通过、5 份严格配方、下一阶段 Phase 1B Decky 插件">
+</p>
+
+DeckBabel 把 PC 端依赖 `.bat`、`.ps1` 或 `.exe` 的纯数据汉化补丁，整理成可校验、原子落盘、可无痕回滚的跨平台声明式清单，后续再封装为游戏模式里可直接使用的 Decky 插件。
+
+> [!NOTE]
+> 仓库只包含引擎代码、测试、设计文档和脱敏配方元数据（路径、动作与 SHA-256），不分发游戏本体、汉化译文、字体文件或补丁压缩包字节。
+
+> [!IMPORTANT]
+> **当前是 Phase 1A：离线核心（`core/` + `cli/`）已完成，并在 SteamOS 3.9.10 / Python 3.14.6 / ext4 临时沙箱中通过真实发布包与真实原版基线验证。**
+> 尚未对真实游戏目录执行补丁安装或卸载，也尚未做游戏内启动、中文渲染验收和 Decky 界面；Phase 1B 暂未启动。
+
+## 当前进展
+
+- 纯 Python 3.10+ 标准库实现，零第三方依赖，免 root，不改 Steam 配置、系统根分区或真实游戏目录。
+- 自动化测试 **89 项**：Steam Deck 实机临时沙箱全量 **`89 tests OK`（0 skipped）**；Windows / Python 3.12 本地 **`89 tests OK (skipped=2)`**，2 项依赖已安装正版目录的检查会自动跳过。
+- 已覆盖 4 款 A 类游戏、5 份严格外部配方：SnowBot、A Story About My Uncle、1931: Scheherazade（主包与 FixPack）、Tales of Maana: Lucy。
+- 上述验证限于**临时沙箱**。Phase 1A 的结论是离线核心可用，不等于任何正版游戏版本都能直接安装，也不等于真实的游戏内汉化效果已经验收。
+
+## 核心设计
+
+1. **工具与数据解耦**  
+   引擎只认显式清单，不猜目录、不执行补丁里附带的脚本或可执行文件。真实补丁 ZIP 需要由用户自行提供，仓库不保存这些文件。
+2. **严格声明式清单（`sd-patch.json` v1）**  
+   只接受 A 类纯数据操作：`add_file`、`replace_file`、`remove_if_exists`，以及仅用于清理本次写入 `.rpy` 对应旧 `.rpyc` 缓存的受限 `cache_of_source`。  
+   每个新增或替换载荷都要校验新文件 SHA-256；每个替换或删除目标都要有原版 SHA-256，拒绝用 `allow_unknown_original` 放宽校验。路径穿越、符号链接、大小写碰撞、保留名、压缩炸弹与可执行或注入类载荷都会被拒绝。
+3. **事务型落盘与幂等恢复**  
+   `dry-run` 只预演不落盘；`apply` 按 WAL、`fsync`、备份校验、同目录临时文件原子替换的顺序执行，写前重新核对原版哈希与外部改动。  
+   异常或断电可用 `recover` 幂等回退；已安装补丁可用 `rollback` 还原，备份默认保留到显式清理。
+4. **对不能安全处理的东西直接拒绝**  
+   B 类专用二进制差分器、C 类可执行代码替换或运行时注入、D 类外部创意工坊状态，以及没有清单的压缩包，只做只读诊断并 fail-closed，不为了覆盖率引入任意代码执行或反作弊绕过。
+
+## 快速开始（Phase 1A 离线 CLI）
+
+要求 Python 3.10+，无需 `pip install`。在仓库根目录执行：
+
+```bash
+python -m cli --help
+python -m cli --version
+
+# 1. 只读检查补丁包与外部配方
+python -m cli inspect <patch.zip> --manifest <recipe.sd-patch.json> --json
+
+# 2. 无副作用预演：校验前置条件、目标路径与原版 SHA-256
+python -m cli dry-run <patch.zip> --manifest <recipe.sd-patch.json> --game-dir <测试游戏目录> --json
+
+# 3. 事务型安装：写操作必须显式传 --yes
+python -m cli apply <patch.zip> --manifest <recipe.sd-patch.json> --game-dir <测试游戏目录> --state-dir <状态目录> --backup-root <备份目录> --yes --json
+
+# 4. 查看安装状态与外部改动
+python -m cli status --appid <AppID> --state-dir <状态目录> --json
+
+# 5. 回滚还原，确认后可加 --purge-backup 清理备份
+python -m cli rollback --appid <AppID> --state-dir <状态目录> --yes --json
+
+# 6. 异常中断后的幂等恢复
+python -m cli recover --state-dir <状态目录> --json
+```
+
+> [!WARNING]
+> Phase 1A 仍属离线核心阶段。请只在临时测试目录或独立游戏副本上试用，不要未经备份直接操作真实游戏安装目录。
+
+## 目录结构
+
+```text
+.
+├── core/               # 纯标准库核心引擎：ZIP 安全、路径防护、清单校验、Steam 库解析、WAL/事务引擎
+├── cli/                # 离线命令行入口：inspect / dry-run / apply / status / rollback / recover
+├── recipes/a-class/    # 5 份 A 类脱敏严格外部配方，仅路径与 SHA-256
+├── tests/              # 89 项自动化测试：核心与安全回归、故障注入、合成夹具、可选真实包与实机原版检查
+├── docs/               # RFC 定稿、共识记录、阶段状态、独立静态复核报告与纸墨资产
+└── research/           # 本地实证分类核查、真实包核验、SteamOS 实机沙箱验证记录
+```
+
+## 运行自动化测试
+
+```bash
+# Linux / SteamOS
+PYTHONIOENCODING=utf-8 python3 -m unittest discover -s tests
+
+# Windows PowerShell
+$env:PYTHONIOENCODING = "utf-8"
+python -m unittest discover -s tests
+```
+
+- 开箱即可运行核心、安全回归、故障注入、合成夹具与配方静态测试。
+- `tests/test_real_archives_optional.py` 中依赖本地真实发布包（`STEAM_DECK_L10N_RELEASE_ROOT`）或 Deck 已安装正版目录（`STEAM_DECK_L10N_REAL_STEAM_COMMON`）的检查，在对应环境缺失时会自动 `skip`，不会伪造通过。
+- 可选真实包测试只在临时沙箱内执行，不写真实游戏目录。
+
+## 路线图
+
+- **Phase 1A：已完成离线核心与 SteamOS 临时沙箱验证**  
+  离线 `core/` + `cli/`、严格 `sd-patch.json` v1、A 类 4 项目 5 份脱敏外部配方、SteamOS 3.9.10 / Python 3.14.6 / ext4 的 89 项测试闭环。
+- **Phase 1B：计划中**  
+  Decky Loader 游戏模式薄壳插件（复用 Phase 1A Python 后端）与经独立安全评审的最小局域网传包（高熵一次性 token、限长流式写入、超时或休眠自动关闭），目标是不切桌面模式即可安装和回滚。
+- **Phase 2：后置**  
+  纯 Python 移植 B 类专用二进制差分补丁及按需格式扩展。
+- **Phase 3：后置**  
+  高风险运行时适配评估、可选配方源与签名机制。
+
+## 主要文档与验证记录
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/RFC-0001-steam-deck-l10n-adapter.md](docs/RFC-0001-steam-deck-l10n-adapter.md) | 架构设计、安全红线、清单规范与事务契约（RFC 定稿） |
+| [docs/CONSENSUS.md](docs/CONSENSUS.md) | 项目共识、关键工程取舍与待拍板事项 |
+| [docs/PHASE1A-STATUS.md](docs/PHASE1A-STATUS.md) | Phase 1A 交付状态、复核闭环与未验证边界 |
+| [recipes/a-class/README.md](recipes/a-class/README.md) | 5 份 A 类严格外部配方清单与使用说明 |
+| [research/dsh-data-audit.md](research/dsh-data-audit.md) | 本地汉化样本 A/B/C/D 互斥分类实证核查 |
+| [research/a-class-real-audit.md](research/a-class-real-audit.md) | A 类真实发布包只读核验、耗时实测与加固记录 |
+| [research/deck-steamos-validation-2026-12-29.md](research/deck-steamos-validation-2026-12-29.md) | Steam Deck / SteamOS 3.9.10 临时沙箱实测记录与零改动探针实证 |
+| [docs/gemini-code-review-phase1a-final.md](docs/gemini-code-review-phase1a-final.md) | Phase 1A 核心代码独立复核收口结论 |
+| [docs/gemini-code-review-phase1a-hardening.md](docs/gemini-code-review-phase1a-hardening.md) | 低风险加固与回归静态复核结论 |
+| [docs/gemini-code-review-phase1a-deck-validation.md](docs/gemini-code-review-phase1a-deck-validation.md) | Steam Deck 实机验证材料与 Tales 严格配方静态复核结论 |
+
+## 版权与免责说明
+
+本仓库代码与文档按 MIT 协议开源，详见 [LICENSE](LICENSE)。所有提及的游戏原版文件、汉化译文、字体与补丁包均归各自开发者、译者与权利人所有；请使用正版游戏并遵守对应补丁作者的分发许可。本工具不分发游戏内容，也不绕过游戏或平台的安全、反作弊与在线校验机制。
+
+<p align="center">
+  <img alt="powered_by_dsh" src="https://img.shields.io/badge/powered_by_dsh-2E7FB0?style=for-the-badge&amp;labelColor=26221C">
+</p>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="DeckBabel Phase 1A 概览：0 第三方依赖、89 项测试通过、5 份严格配方、下一阶段 Phase 1B Decky 插件">
+  <title>DeckBabel · Phase 1A 概览</title>
+  <style>
+    .title { font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 30px; font-weight: 700; fill: #26221C; }
+    .sub { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 14px; fill: #6B6457; }
+    .pill-text { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 13px; fill: #26221C; }
+    .step-title { font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace; font-size: 13px; font-weight: 700; fill: #26221C; }
+    .step-desc { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 12px; fill: #6B6457; }
+    .card-label { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 14px; fill: #6B6457; }
+    .card-num { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 38px; font-weight: 700; }
+    .card-unit { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 13px; fill: #6B6457; }
+    .card-foot { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 12px; fill: #6B6457; }
+    .footer { font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 12px; fill: #6B6457; }
+  </style>
+
+  <!-- Outer paper panel -->
+  <rect x="3" y="3" width="1194" height="314" rx="16" ry="16" fill="#FBF6EA" stroke="#26221C" stroke-width="2.2"/>
+
+  <!-- Header -->
+  <text x="46" y="54" class="title">DeckBabel</text>
+  <text x="218" y="53" class="sub">· 面向 Steam Deck 的声明式、事务型汉化补丁工具</text>
+  <text x="46" y="80" class="sub">用可校验的清单替代 Windows 安装脚本，支持原子落盘、无痕回滚与断电幂等恢复</text>
+
+  <!-- Top-right status pill -->
+  <rect x="898" y="32" width="256" height="36" rx="18" ry="18" fill="#FFF6DE" stroke="#26221C" stroke-width="1.3"/>
+  <circle cx="920" cy="50" r="4.5" fill="#9BD7A8" stroke="#26221C" stroke-width="1.0"/>
+  <text x="934" y="55" class="pill-text">Phase 1A 离线核心 · MIT 开源</text>
+
+  <!-- Workflow strip -->
+  <rect x="46" y="100" width="246" height="48" rx="10" ry="10" fill="#FFFDF6" stroke="#26221C" stroke-width="1.4"/>
+  <text x="62" y="121" class="step-title">ZIP + sd-patch.json</text>
+  <text x="62" y="139" class="step-desc">显式清单，拒绝执行脚本与 DLL</text>
+
+  <path d="M 300 124 L 326 124 M 320 119 L 327 124 L 320 129" fill="none" stroke="#6B6457" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="334" y="100" width="246" height="48" rx="10" ry="10" fill="#FFFDF6" stroke="#26221C" stroke-width="1.4"/>
+  <text x="350" y="121" class="step-title">inspect / dry-run</text>
+  <text x="350" y="139" class="step-desc">只读分类与逐文件原版哈希预检</text>
+
+  <path d="M 588 124 L 614 124 M 608 119 L 615 124 L 608 129" fill="none" stroke="#6B6457" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="622" y="100" width="246" height="48" rx="10" ry="10" fill="#FFFDF6" stroke="#26221C" stroke-width="1.4"/>
+  <text x="638" y="121" class="step-title">apply</text>
+  <text x="638" y="139" class="step-desc">WAL + 备份校验 + 同目录原子替换</text>
+
+  <path d="M 876 124 L 902 124 M 896 119 L 903 124 L 896 129" fill="none" stroke="#6B6457" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="910" y="100" width="244" height="48" rx="10" ry="10" fill="#FFFDF6" stroke="#26221C" stroke-width="1.4"/>
+  <text x="926" y="121" class="step-title">rollback / recover</text>
+  <text x="926" y="139" class="step-desc">校验原版哈希还原 · 断电幂等恢复</text>
+
+  <!-- 4 metric cards -->
+  <!-- Card 1 -->
+  <rect x="46" y="166" width="262" height="106" rx="12" ry="12" fill="#FFFDF6" stroke="#26221C" stroke-width="1.6"/>
+  <circle cx="68" cy="190" r="4.5" fill="#26221C" stroke="#26221C" stroke-width="0.9"/>
+  <text x="82" y="195" class="card-label">外部依赖</text>
+  <text x="64" y="242" class="card-num" fill="#26221C">0</text>
+  <text x="98" y="240" class="card-unit">个第三方包</text>
+  <text x="64" y="261" class="card-foot">纯 Python 3.10+ 标准库 · 免 root</text>
+
+  <!-- Card 2 -->
+  <rect x="328" y="166" width="262" height="106" rx="12" ry="12" fill="#FFFDF6" stroke="#26221C" stroke-width="1.6"/>
+  <circle cx="350" cy="190" r="4.5" fill="#9BD7A8" stroke="#26221C" stroke-width="0.9"/>
+  <text x="364" y="195" class="card-label">自动化测试</text>
+  <text x="346" y="242" class="card-num" fill="#3F8F5E">89</text>
+  <text x="398" y="240" class="card-unit">项通过</text>
+  <text x="346" y="261" class="card-foot">SteamOS 3.9.10 ext4 沙箱 · 0 skipped</text>
+
+  <!-- Card 3 -->
+  <rect x="610" y="166" width="262" height="106" rx="12" ry="12" fill="#FFFDF6" stroke="#26221C" stroke-width="1.6"/>
+  <circle cx="632" cy="190" r="4.5" fill="#F5C46B" stroke="#26221C" stroke-width="0.9"/>
+  <text x="646" y="195" class="card-label">严格外部配方</text>
+  <text x="628" y="242" class="card-num" fill="#B98423">5</text>
+  <text x="658" y="240" class="card-unit">份清单</text>
+  <text x="628" y="261" class="card-foot">覆盖 A 类 4 款游戏 · 零盲写</text>
+
+  <!-- Card 4 -->
+  <rect x="892" y="166" width="262" height="106" rx="12" ry="12" fill="#FFFDF6" stroke="#26221C" stroke-width="1.6"/>
+  <circle cx="914" cy="190" r="4.5" fill="#8FC7E8" stroke="#26221C" stroke-width="0.9"/>
+  <text x="928" y="195" class="card-label">下一阶段</text>
+  <text x="910" y="242" class="card-num" fill="#2E7FB0">1B</text>
+  <text x="964" y="240" class="card-unit">Decky 插件</text>
+  <text x="910" y="261" class="card-foot">游戏模式 UI + 最小局域网传包</text>
+
+  <!-- Footer -->
+  <line x1="46" y1="288" x2="1154" y2="288" stroke="#D9CDB4" stroke-width="1.2" stroke-dasharray="6 6"/>
+  <text x="46" y="307" class="footer">仓库仅含引擎代码、文档与哈希清单，不分发游戏本体、译文或补丁包 · 尚未修改真实游戏目录</text>
+  <text x="1058" y="307" class="footer">快照 2026-12-29</text>
+</svg>

@@ -1,0 +1,750 @@
+{
+  "schema_version": 1,
+  "id": "sd-l10n.tales-of-maana-lucy.zh-cn.v1",
+  "name": "Tales of Maana: Lucy 简体中文文本修正补丁 v1.2（外部配方）",
+  "version": "1.2.0",
+  "appid": 2461990,
+  "platforms": [
+    "linux-native",
+    "proton"
+  ],
+  "category": "A",
+  "target_builds": [],
+  "license": {
+    "translations": "包内 README 声明中文译文由补丁作者完成并随补丁免费分发，未标注开放再分发许可；仅本地验证，不随仓库分发译文。",
+    "code": "字体为 Noto Sans SC 子集，SIL Open Font License 1.1（见包内 LICENSE-OFL.txt）；安装脚本仅作分析，不执行。",
+    "notice": "配方只含路径、动作与 SHA-256；expected_original_sha256 由用户选择 B，经 SSH 只读计算 Steam Deck 上已安装正版 0.7-beta 的原版文件哈希得到，不含任何游戏或补丁字节。",
+    "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2.zip"
+  },
+  "preconditions": [
+    {
+      "type": "dir_exists",
+      "path": "game"
+    },
+    {
+      "type": "dir_exists",
+      "path": "game/tl/zh"
+    },
+    {
+      "type": "file_exists",
+      "path": "game/options.rpy",
+      "sha256": "c25060340a77e77eb88c26c219a9bcbe62bf241e8e289107dddb8127dec45967"
+    },
+    {
+      "type": "file_contains",
+      "path": "game/options.rpy",
+      "substring": "define config.version = \"0.7-beta\"",
+      "encoding": "utf-8-sig"
+    }
+  ],
+  "actions": [
+    {
+      "op": "add_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/fonts/NotoSansSC-Lucy-Bold.ttf",
+      "target": "game/fonts/NotoSansSC-Lucy-Bold.ttf",
+      "sha256": "bdf857ddb120c2d5547fd921950f28c2018531843c78cbdefab47ba84d883e5b"
+    },
+    {
+      "op": "add_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/fonts/NotoSansSC-Lucy-Regular.ttf",
+      "target": "game/fonts/NotoSansSC-Lucy-Regular.ttf",
+      "sha256": "5ba860af2b8d47849434f5b131de2f7a7ec2bad05ce2c7d128d4be7817472b14"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/common.rpy",
+      "target": "game/tl/zh/common.rpy",
+      "sha256": "1faa112b631cff5ead77e4cae77c1e24d6619b5bfc5999a043dff8d55ef1335d",
+      "expected_original_sha256": "17b5e70b12c04380083f541ea2daf8590805df47af5c0b0231b8787a9f7aff78"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/options.rpy",
+      "target": "game/tl/zh/options.rpy",
+      "sha256": "1b48f7d01e8f447ae159961f317ea538e6cbd8ab2f8cbaebd63b9151516df4d0",
+      "expected_original_sha256": "ad809b22294222d53ec29db038d41f525d73d470d7af849f6ff565364b77fd22"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/screens.rpy",
+      "target": "game/tl/zh/screens.rpy",
+      "sha256": "1654474b43ea885072bbd878d9f7b64907daf6c74de0faf6210c233d5450f5c0",
+      "expected_original_sha256": "460be781c56679b0961f4f0aa6bdd02863b424fe04f9da9a63502d5b2d64cf3b"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/script.rpy",
+      "target": "game/tl/zh/script.rpy",
+      "sha256": "6b9c8ec026f758b72e3fcb60071ccb5e620dfa428b46fadc03fa06f94fc8ebd0",
+      "expected_original_sha256": "6ef4c016dd6a6d8f3c31a41b1c127badd148bdea8ac4620056e48d1f62ae6f13"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/110_characters.rpy",
+      "target": "game/tl/zh/scripts/110_characters.rpy",
+      "sha256": "8f44810218b1ed5f37f8d002b411044e594e6c7ddb9c95de98b866ecc5d4fd4b",
+      "expected_original_sha256": "91c7a76a5ab868992c1f052a3262741cd9745b872b0c34bb6e43a17d4c8db26e"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/203_achievement_backend.rpy",
+      "target": "game/tl/zh/scripts/203_achievement_backend.rpy",
+      "sha256": "3e8e1849b99c1265d53945481705803ef29b2064ea69fb0d341d6549578b1511",
+      "expected_original_sha256": "c878ee023116af4ffa0da5dfe6a7dc6b74063b068dc5b50474d5baac77b2bbda"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/902_chapter_screen.rpy",
+      "target": "game/tl/zh/scripts/902_chapter_screen.rpy",
+      "sha256": "022986932c8d36afb0428c78c03775ce8f1fd72f40b3c9e9f475720dc4fc5c92",
+      "expected_original_sha256": "ccd46bd6ad9b140672fd8ef02fc2ae3e74479ff503f5ee9cc4bd91cbdd87d3a6"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/903_campaign_select.rpy",
+      "target": "game/tl/zh/scripts/903_campaign_select.rpy",
+      "sha256": "9b902a7a432a7da2f65b6afd1009b665862fd3ffb86d53617bbf92d579763f4b",
+      "expected_original_sha256": "c59c2c7e43f26faa77b2b526ee7f6fd51c32cad2b482acbf0843eba54643a8cd"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/904_project_progress.rpy",
+      "target": "game/tl/zh/scripts/904_project_progress.rpy",
+      "sha256": "459efcdbc79783a08fa67d0cd323a80f75788e2f9115814bfc8275dd2f76e1db",
+      "expected_original_sha256": "6b0b51e31d05e01451d4d1363b114c56bdf008869df2bbfa8aa4c240a3dfccb6"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/905_chronologie.rpy",
+      "target": "game/tl/zh/scripts/905_chronologie.rpy",
+      "sha256": "ce22583fa660a42deef010d084ded26f21080fad9a24b85d368455932f162267",
+      "expected_original_sha256": "33cbfd5f08cdae4352f7e7e895abbb4835b3d787418d9895f7452a08c821c110"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/906_achievements.rpy",
+      "target": "game/tl/zh/scripts/906_achievements.rpy",
+      "sha256": "05a7a2249b2055d7f575de803238220af97dc9e1c5bf5d8d27d5e1f87f61ed1c",
+      "expected_original_sha256": "d80b473d8404f3bfedfdc0ff0d716f525321037208fea3d26d765564ac1a2fc2"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/scripts/907_credits_screen.rpy",
+      "target": "game/tl/zh/scripts/907_credits_screen.rpy",
+      "sha256": "5f050ca6d55d09492e2adbf51474b7787082e6a711ce2a95cce3c805a6cf9226",
+      "expected_original_sha256": "d2b591f50343b726a1d2b54e148bba0f2a1bd6de5dc358e068f9f6aec4860d3b"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/01_accompagner_marian.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/01_accompagner_marian.rpy",
+      "sha256": "7e4061ec55797c19e93d541075a535cfb1af3b7bbaf719aad7aede5782b4ed48",
+      "expected_original_sha256": "6d3f3af1447187db9f3d5b98914db933c639ba1a44d93eaaf249ba4a85cfe789"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/01_explorer_seule.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/01_explorer_seule.rpy",
+      "sha256": "78acd30ec61835d8476d29fe79549ae1754f92a597625d2aa9b244ede5589283",
+      "expected_original_sha256": "e5e2dc27121dcb9372d5941b58b72b7fce7cbd66706b61aff1fa37270084b77d"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/01_start.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/01_start.rpy",
+      "sha256": "282575ac9a0dea1ad65ba0540f79dcad64bc2e838df2cc2c0810ea2476fa5aaa",
+      "expected_original_sha256": "6499dc74affdfe160bbaf2a081433cbf163d7ec77c3798dd03a9f4e2dc6e2279"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/02_marche.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/02_marche.rpy",
+      "sha256": "4c431edbb919246b393b0f6c04ced3d6cd046b6b70142b8982d721e892e531db",
+      "expected_original_sha256": "92f80b0b16626c301ebf49d7b6bbf7b0b4991c329858c479fc9ff4677cdbeab3"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/02_quais.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/02_quais.rpy",
+      "sha256": "c12a23f552f11f7a45ef54185c40c4a1c6e9c96950d146b20d6302117c30430a",
+      "expected_original_sha256": "43e0c7c84c9f1a8b89f96f311026c768ef480fcd5460ae769780976f1a695b64"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/03_retour.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/03_retour.rpy",
+      "sha256": "6d22f6d3ebc6fbfd1400edf25afe95b7726c98212a83c70bdea5eb243845204f",
+      "expected_original_sha256": "80d282cd9ccefac73dec4c8b06c6c49946fd224e4b0e2991690e56ec21c57a5e"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/04_depart_storl.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/04_depart_storl.rpy",
+      "sha256": "8613a32b7010b94527979ed4c7d67880c03e1baeb119e313bede7fb72640b441",
+      "expected_original_sha256": "5ef10a9da05b12e210c6841d37bece20f2beafe4dcc2c54579689ff9e2fa0dd6"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/05_embuscade.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/05_embuscade.rpy",
+      "sha256": "c097e2554c6761054513419488ef380c5014f8097e146120f912440605eb0ef7",
+      "expected_original_sha256": "40b93bc194156afc48cffc820568b7bca4f1acf344006fb369fe0a3b999c65e6"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/06_retour_sradiff.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/06_retour_sradiff.rpy",
+      "sha256": "850581ade9b18f2261e3bcd5f81a28d32cc318225b7769f59427c9e832869a4b",
+      "expected_original_sha256": "0d240e205786a636dc372be066c204a283791d356f6907488b8313f98775f89c"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/07_taverne_premiere_visite.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/07_taverne_premiere_visite.rpy",
+      "sha256": "4a17cbf0cb32d10f23c4a78050909cdd1fb4187512cfd53f53c1875444434fd7",
+      "expected_original_sha256": "13bd34afae66774753e7a5d28ccc49875b23afc865f4c46d68aab5156d500520"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/07_taverne_retour.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/07_taverne_retour.rpy",
+      "sha256": "65e19ab2095650888d928c39aecd4310591d385a1f69bc5340e95cc4f358de33",
+      "expected_original_sha256": "fc106c50c9d0d7c46bafdc2bf592d34b39f045be6bb3c9889ddbda8f90b32f03"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/08_voyage_mer.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/08_voyage_mer.rpy",
+      "sha256": "cc30024b9b53a863a08d409584b00e77dc6ad472fba228552a8e9892202b3873",
+      "expected_original_sha256": "748b01c6ae3831dd9bf5b0795cf1033660794295c2abcfddc2d4b1b914062fdb"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/09_arrivee_auraly.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/09_arrivee_auraly.rpy",
+      "sha256": "e82640c22762521998b39a5c7de19f7069a06b11883f5758344f0297d5d06456",
+      "expected_original_sha256": "955bd2a5ebecd87b01abe8645690d2f2fc17a7a0820cb9963dc413784ed03f00"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/10_porte_ordre.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/10_porte_ordre.rpy",
+      "sha256": "efd26b0d46c1c8ab138de8fb051e876f97a8d6aa763e0a0cc08ede94634ffbcb",
+      "expected_original_sha256": "85fbffca5cf4a4e9a018b41a45467eeab02559f8829061c8f47659a3161c196f"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_01/lucy/11_entree_ordre.rpy",
+      "target": "game/tl/zh/story/chapter_01/lucy/11_entree_ordre.rpy",
+      "sha256": "25794cab4854fe9bf00887a2bcacb5106f0c666b44741fbbba8b852913dddb31",
+      "expected_original_sha256": "7c90d3cfb842e6e0978b6222c098569d2381153d80fd20a5d6e07efe72a79f7e"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/01_presentation.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/01_presentation.rpy",
+      "sha256": "925555e7bfb24478695c77b490fa01c6c7ad79cca03b3d2236f2136b186dfbcf",
+      "expected_original_sha256": "e8f735ed72bc997d31b257703ab7118848d0b317d8c079e5b9691844371db9f7"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/02_couloirs.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/02_couloirs.rpy",
+      "sha256": "8ec39bb01cc6472aa71ba73000700bf82c27e3282aa4f8be22764db06d0931ae",
+      "expected_original_sha256": "2518c3670dd3b8f624e7e46b0cf1828e3a16ec34127a5934a6ca254d89d6b0e1"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/03_grand_maitre.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/03_grand_maitre.rpy",
+      "sha256": "c43496b521a7c1ee7288b89af7f0c968058b034ca4482a4cd7730eb93701cb14",
+      "expected_original_sha256": "d8d6b60c6b1e501de379ac838ddba0465c760e359bd52e5424c31cb6a53d8a18"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/04_escaliers.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/04_escaliers.rpy",
+      "sha256": "e5984e9799bc98a64271f2e4cb97312d007cc162df12b4c2bbb38975c0752c7d",
+      "expected_original_sha256": "b9d6404153dfd122de93fe94970682f41bb55f4d0fedf566012b03cfc947fa01"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/05_refectoire.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/05_refectoire.rpy",
+      "sha256": "357988a2e87b25e7c72c94d80ed713a31314cd1cc0429662ec2ca71de786159b",
+      "expected_original_sha256": "b67dfaf8e13a63f870f53c9be8e4c6f06a43a109aeea15934e9a9d165a1b93f8"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/06_rose_binome.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/06_rose_binome.rpy",
+      "sha256": "711b55190684ac92ac512bb25a735263d47fc232dbdbcf913729b892b098ebeb",
+      "expected_original_sha256": "317a5d427a7f13e824553407d7504fad1725a572623d6d87d8df62357f7b703b"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/07_pacte_porte.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/07_pacte_porte.rpy",
+      "sha256": "0d8211e7ac4e493a235431532aecd802a51701f966979c75dad25a1c964520e0",
+      "expected_original_sha256": "ce4974375cebc610dd37693609af367cad2c052ebb84a5116253b262e2e415dc"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_02/lucy/08_pacte_rituel.rpy",
+      "target": "game/tl/zh/story/chapter_02/lucy/08_pacte_rituel.rpy",
+      "sha256": "151eb8375f4e3418f3e90a195fb963ddac660a42f9fa340dc0a025b40d8bf459",
+      "expected_original_sha256": "20b7712cc3933c749fdf37a855e1ae673bc6c6150b78551a8efde37f00276012"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/01_reveil.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/01_reveil.rpy",
+      "sha256": "6cb9ac05d8f0172fccdb73cd70be498325b5d2c36a6418e0278bbc52b0eb64e4",
+      "expected_original_sha256": "39a6f6f173ef7bfd06de28fbef3c600164d55ab89882a1456e67d7f0e8a2d3a0"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/02_visite_lola.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/02_visite_lola.rpy",
+      "sha256": "4e7e2d705eff560b158c1f164be0551b7acbec584659f2d9be1fb4d3a19c71c0",
+      "expected_original_sha256": "04bbd9697cea1da8c6b929136945ae6e27c23134b36649f6c6106cd78ee9394c"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/03_exploration.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/03_exploration.rpy",
+      "sha256": "ab0494357ce113a82b0b447ef3603160093720e30d4c3aa8f5700934f433cdf3",
+      "expected_original_sha256": "05300ea1e7c9f5eee7994ba2aacee04094d3de1af88adf472ac30e0fb25e51e9"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/04_bibliothecaire.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/04_bibliothecaire.rpy",
+      "sha256": "5150c4120a68c526773598514844e17c474ffb593d8c0c6dc63a856f7271a81f",
+      "expected_original_sha256": "6c3097020790d957dec32b57e1cc394439aa1d53e7fb8a8ac829250894e18968"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/05_rose.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/05_rose.rpy",
+      "sha256": "5cb007706ccd8e6fa672bb111997fec489a3f3d2f1f522a67eaeecd1e6397458",
+      "expected_original_sha256": "73a45a2c0e6a14f601a184cd7db36555f65040412480c2275c95a5b9eda34196"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/06_chambre.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/06_chambre.rpy",
+      "sha256": "7eb8feaab282dc3efdb9cda0c793cfbcb84c3a1402c8890258538f66bbc02054",
+      "expected_original_sha256": "ef6610b42b36e30e90321463f2a6349d79aef5ce8f5e7412fc2b1d34426368bd"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/07_siegfried.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/07_siegfried.rpy",
+      "sha256": "0bf84419d9af7d421a29c3fd28b2743b4ab37865ba4593071a096da3624e66a3",
+      "expected_original_sha256": "c384322db2541211236e4921d22297969c2ce45d075c05c0ff6c515430448e47"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/08_confidences.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/08_confidences.rpy",
+      "sha256": "cada77498aed0b28ed84d0ac5083671f6f4567d2550b862445dabe5a5e5bf858",
+      "expected_original_sha256": "540b17c7f80d39989fe5639adb7041e9f35948e4f794141691a6b55bddf8b351"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/09_uniforme.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/09_uniforme.rpy",
+      "sha256": "215296e3191740298bda359bb0cb42daea600bac0c55ccb9a3ee22ad7f64663b",
+      "expected_original_sha256": "41cae2ec3788214b878320e74898dcb9eacb277129509e230386a46c0fb9c77a"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/10_baal.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/10_baal.rpy",
+      "sha256": "70b9aa055967103d5dd410589be0e31ab1722c19d9db9728aa893210238a5114",
+      "expected_original_sha256": "58c81a481b9b8d48b7a4fee3d61aba19f8cafc9f8c846b308720bc2abe4d736f"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/11_embarquement.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/11_embarquement.rpy",
+      "sha256": "e0242a0b262b2177dad6a274e8bbd8e5a86dfb33101fe953856f891a415e0c25",
+      "expected_original_sha256": "a8312ab068fa8c6c12b44922052c45e0dd9de5553a351c1a18bd13bc21ab7d17"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/12_meditation.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/12_meditation.rpy",
+      "sha256": "b5de64a921bdbadddf9288a34575394137bca3871a47a25d667f1f2784a5e244",
+      "expected_original_sha256": "35eb4858d503a082baa82e4d93cb41512af6371948cf4f6c31d95e004959f417"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/13_forme_chimerique.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/13_forme_chimerique.rpy",
+      "sha256": "9eb8d40c6cdcea2e48d646e7f33914b0f1d701ba3bf20bb73b8f1c18d404c4a8",
+      "expected_original_sha256": "88025f981c62dc6280573fcd34db6188043dd4e81bcf7397fdf568529ad94b4e"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_03/lucy/14_papillon_suite.rpy",
+      "target": "game/tl/zh/story/chapter_03/lucy/14_papillon_suite.rpy",
+      "sha256": "e3616d9f2b6ccd174cee08f374647a1cb05c6539df0e9204d3fdf18cc2b58e11",
+      "expected_original_sha256": "d62883af9cfedd65d160b7bcc6956503c135e994bcbbf1c45a4ef777521f4ea7"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_04/lucy/01_arrivee_magni.rpy",
+      "target": "game/tl/zh/story/chapter_04/lucy/01_arrivee_magni.rpy",
+      "sha256": "0f2ffc9be2f19073eff720abcf9b47728e0730fe5e01403d3af3881abd7d9111",
+      "expected_original_sha256": "07516b9278c584502bb4e124e191781496cbf9557d4507774fa7ff7aa756c8d6"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_04/lucy/02_installation.rpy",
+      "target": "game/tl/zh/story/chapter_04/lucy/02_installation.rpy",
+      "sha256": "0c4e9592f0d9de11a09af13d5fead526e696afa3a8ea160b49444f004164d07f",
+      "expected_original_sha256": "1268cdb29d1318eb17eedf05153c56cd60080b521cbfe6cac52082aaf5007088"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_04/lucy/03_accident.rpy",
+      "target": "game/tl/zh/story/chapter_04/lucy/03_accident.rpy",
+      "sha256": "a1219f31f14651e61ebd7738004ce7306f9624886e391ef7b467bb52a36c4b9f",
+      "expected_original_sha256": "2fde7b4a5b8ee201896fd20e197e74848bc215b6719e58f7bffcce120488cd91"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_04/lucy/04_sauvetage.rpy",
+      "target": "game/tl/zh/story/chapter_04/lucy/04_sauvetage.rpy",
+      "sha256": "7ee76c9d4573d57f2862f563ccb1a01a546f1b6b7102869227ac7fd0bc07eaf3",
+      "expected_original_sha256": "6ad3e91dcef33a783bee963978ceb43995b8ea12e3959f394efd0e2b21441d45"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_04/lucy/05_retour.rpy",
+      "target": "game/tl/zh/story/chapter_04/lucy/05_retour.rpy",
+      "sha256": "3735bc2e3685701a8be936fa5a6161bff1d671833c57e4db806f7e68c63deb6a",
+      "expected_original_sha256": "15d3010ba47c5b48ebc2141abdb1020c71519f2ef1de91cc70b14bbd4b9863fa"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_04/lucy/06_consequences.rpy",
+      "target": "game/tl/zh/story/chapter_04/lucy/06_consequences.rpy",
+      "sha256": "1c66558c5ca72efca0acf200780fed1c74cf3e2c539b39d752fb3a507a6371b4",
+      "expected_original_sha256": "0abad8e3a3c5b9b396c660f283a3ecfae07cc65f43152a5860ea43cee47eea91"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/chapter_04/lucy/07_depart.rpy",
+      "target": "game/tl/zh/story/chapter_04/lucy/07_depart.rpy",
+      "sha256": "f6a8d5ce768ce470f4645826b943408aa50a2a644759c97d6dda57edac26aeec",
+      "expected_original_sha256": "83acce2a85114ec34738b43c6c09bcfa97a5eb472238c4093f5a0fdb699e5250"
+    },
+    {
+      "op": "replace_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/tl/zh/story/end.rpy",
+      "target": "game/tl/zh/story/end.rpy",
+      "sha256": "005e750c96a00232f830c6e4c63b188c48ff17672c077dd779d9c962d58a94ab",
+      "expected_original_sha256": "5fa994009eed92d91c35c3101d9a61b8fc0a4c7c95c3771f2d1c0e112138284f"
+    },
+    {
+      "op": "add_file",
+      "source": "TalesOfMaana-Lucy_CN_TextFix_v1.2/game/zz_cn_font.rpy",
+      "target": "game/zz_cn_font.rpy",
+      "sha256": "f3d4e12098ef8bff09b0c61eba122a871cb65423e3aa721c98c116cbd929b76d"
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/common.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/options.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/screens.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/script.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/110_characters.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/203_achievement_backend.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/902_chapter_screen.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/903_campaign_select.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/904_project_progress.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/905_chronologie.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/906_achievements.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/scripts/907_credits_screen.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/01_accompagner_marian.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/01_explorer_seule.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/01_start.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/02_marche.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/02_quais.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/03_retour.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/04_depart_storl.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/05_embuscade.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/06_retour_sradiff.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/07_taverne_premiere_visite.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/07_taverne_retour.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/08_voyage_mer.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/09_arrivee_auraly.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/10_porte_ordre.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_01/lucy/11_entree_ordre.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/01_presentation.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/02_couloirs.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/03_grand_maitre.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/04_escaliers.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/05_refectoire.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/06_rose_binome.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/07_pacte_porte.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_02/lucy/08_pacte_rituel.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/01_reveil.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/02_visite_lola.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/03_exploration.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/04_bibliothecaire.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/05_rose.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/06_chambre.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/07_siegfried.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/08_confidences.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/09_uniforme.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/10_baal.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/11_embarquement.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/12_meditation.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/13_forme_chimerique.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_03/lucy/14_papillon_suite.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_04/lucy/01_arrivee_magni.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_04/lucy/02_installation.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_04/lucy/03_accident.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_04/lucy/04_sauvetage.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_04/lucy/05_retour.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_04/lucy/06_consequences.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/chapter_04/lucy/07_depart.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/tl/zh/story/end.rpyc",
+      "cache_of_source": true
+    },
+    {
+      "op": "remove_if_exists",
+      "target": "game/zz_cn_font.rpyc",
+      "cache_of_source": true
+    }
+  ],
+  "notes": "真实包与 Steam Deck 正版基线核验（2026-12-29）：57 个原版 game/tl/zh/**/*.rpy 与 options.rpy 由 SSH 只读计算 SHA-256；替换 57 个 .rpy、新增 2 个字体与 zz_cn_font.rpy，并清理 58 个对应 .rpyc 生成缓存。目标版本 0.7-beta；Deck 实测 buildid 18950810。全部严格哈希，不含 allow_unknown_original。"
+}

@@ -1,0 +1,494 @@
+{
+  "schema": "dsh.steam-deck-readonly-baseline/v1",
+  "collected_date_hkt": "2026-12-29",
+  "method": "SSH BatchMode; Python 3 os/hashlib read-only traversal; no bytes copied from Deck originals",
+  "privacy": "No account name, SteamID64, hostname, or LAN address stored; appmanifest meta only parsed for appid/buildid/installdir.",
+  "environment": {
+    "kernel": "7.2.15-valve-stable3.9-3-1-neptune-72-g113d0e79f3b2",
+    "machine": "x86_64",
+    "python": "3.14.6",
+    "home_fs_type": "ext2/ext3",
+    "decky_loader_service": "active",
+    "decky_plugin_loader_exists": true,
+    "decky_plugin_loader_is_file": true,
+    "os_release": {
+      "ID": "steamos",
+      "VERSION_ID": "3.9.10",
+      "BUILD_ID": "20261217.1",
+      "VARIANT_ID": "steamdeck",
+      "PRETTY_NAME": "SteamOS"
+    },
+    "home_df_line": "/dev/nvme0n1p8 ext4 485900860 89762008 396122468  19% /home",
+    "block_fstype": "ext4",
+    "python_command": "Python 3.14.6"
+  },
+  "steam_common": "/home/deck/.local/share/Steam/steamapps/common",
+  "projects": {
+    "snowbot": {
+      "appid": 4243940,
+      "buildid": "21982316",
+      "installdir": "SnowBot",
+      "add_targets_checked": 1,
+      "add_targets_existing": 0,
+      "status": "clean"
+    },
+    "asamu": {
+      "appid": 278360,
+      "buildid": "1822049",
+      "installdir": "A Story About My Uncle",
+      "replace_targets_checked": 11,
+      "matched": 11,
+      "mismatched": 0,
+      "entries": [
+        {
+          "target": "ASAMU/Localization/INT/ASAMU.int",
+          "size": 31296,
+          "expected_original_sha256": "071fcc1859c727f7acb0ab1edf48376cae807c62c44adb86a283f2f2d299501b",
+          "actual_sha256": "071fcc1859c727f7acb0ab1edf48376cae807c62c44adb86a283f2f2d299501b",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/AG-BeautifulCity_LOC_INT.upk",
+          "size": 3322943,
+          "expected_original_sha256": "6970451bdb4e9e2e765ce1484739f90e55c3ea656d709ac96e53c99ebda86e50",
+          "actual_sha256": "6970451bdb4e9e2e765ce1484739f90e55c3ea656d709ac96e53c99ebda86e50",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/AG-Darkcave_LOC_INT.upk",
+          "size": 3000029,
+          "expected_original_sha256": "de87016746e870cb1fdbfd6e0a1c3ea98deea98b0fdc7e841cdbcf5b1e2bdd68",
+          "actual_sha256": "de87016746e870cb1fdbfd6e0a1c3ea98deea98b0fdc7e841cdbcf5b1e2bdd68",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/AG-Epilogue_LOC_INT.upk",
+          "size": 717425,
+          "expected_original_sha256": "c5d606b215970a0de3bd3468ef91a42449b450fb5d4482162672655b585ea894",
+          "actual_sha256": "c5d606b215970a0de3bd3468ef91a42449b450fb5d4482162672655b585ea894",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/AG-IceCave_LOC_INT.upk",
+          "size": 2099314,
+          "expected_original_sha256": "ac57d3bd58bc6f214d6c2009891c1bb700bfca21034ae17c07c870e24a07a7b9",
+          "actual_sha256": "ac57d3bd58bc6f214d6c2009891c1bb700bfca21034ae17c07c870e24a07a7b9",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/AG-ParadiseCave_LOC_INT.upk",
+          "size": 1743218,
+          "expected_original_sha256": "eeed9e5b246764b3a1ac1865ff2402d66fa180fcee304df25494442993539d35",
+          "actual_sha256": "eeed9e5b246764b3a1ac1865ff2402d66fa180fcee304df25494442993539d35",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/AG-StarHaven_LOC_INT.upk",
+          "size": 4129354,
+          "expected_original_sha256": "4008ea8a0e390d198f7f4a307e6bce46176c7f31cc7e61e34e86e4b65d6b565b",
+          "actual_sha256": "4008ea8a0e390d198f7f4a307e6bce46176c7f31cc7e61e34e86e4b65d6b565b",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/AG-Workshop_LOC_INT.upk",
+          "size": 992606,
+          "expected_original_sha256": "1a174dc1f054a8b512a170c3e13c7aca25224ab4ae79de669dbe9aff44db6f94",
+          "actual_sha256": "1a174dc1f054a8b512a170c3e13c7aca25224ab4ae79de669dbe9aff44db6f94",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Maps/TheCore_LOC_INT.upk",
+          "size": 1296434,
+          "expected_original_sha256": "62917ceaf564c1f43c341b1f3243c3f9e95db02ffd2a7cd5b4a1134b234977b1",
+          "actual_sha256": "62917ceaf564c1f43c341b1f3243c3f9e95db02ffd2a7cd5b4a1134b234977b1",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Startup.upk",
+          "size": 52103624,
+          "expected_original_sha256": "1b53315f25b4522391b43a156577561c323ec05d9cc1c9356ec52a5d8451798d",
+          "actual_sha256": "1b53315f25b4522391b43a156577561c323ec05d9cc1c9356ec52a5d8451798d",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "ASAMU/CookedPC/Startup_LOC_INT.upk",
+          "size": 2968840,
+          "expected_original_sha256": "b5db8b4222aad0150c52a4afd598aeafaa30083919c28e5be61b80f86b468c87",
+          "actual_sha256": "b5db8b4222aad0150c52a4afd598aeafaa30083919c28e5be61b80f86b468c87",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        }
+      ]
+    },
+    "scheherazade": {
+      "appid": 334850,
+      "buildid": "988826",
+      "installdir": "Scheherazade",
+      "fixpack_replace_targets_checked": 3,
+      "fixpack_matched": 3,
+      "fixpack_entries": [
+        {
+          "target": "game/end_interview.rpyc",
+          "size": 62260,
+          "expected_original_sha256": "6aaee7db57ce30b9d768b2148873bc47d00922059df835071f5a8f1ae62f7fbd",
+          "actual_sha256": "6aaee7db57ce30b9d768b2148873bc47d00922059df835071f5a8f1ae62f7fbd",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "game/inspirations.rpyc",
+          "size": 25481,
+          "expected_original_sha256": "143984c1bd1ab1c38d0ca46e2048d1c6d157a6500fc3cdcee9bf7ec7888a66ce",
+          "actual_sha256": "143984c1bd1ab1c38d0ca46e2048d1c6d157a6500fc3cdcee9bf7ec7888a66ce",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        },
+        {
+          "target": "game/stats.rpyc",
+          "size": 20983,
+          "expected_original_sha256": "8f3dc5b7cc69b6fe075b7e5205de5dba8d881d291334f41e387b3ea3db21f414",
+          "actual_sha256": "8f3dc5b7cc69b6fe075b7e5205de5dba8d881d291334f41e387b3ea3db21f414",
+          "match": true,
+          "is_regular_file": true,
+          "symlink_components": []
+        }
+      ],
+      "main_add_targets_checked": 154,
+      "main_add_targets_existing": 0,
+      "fixpack_add_targets_checked": 2,
+      "fixpack_add_targets_existing": 0,
+      "main_cache_targets_existing": 0,
+      "fixpack_cache_targets_existing": 0
+    },
+    "tales_of_maana_lucy": {
+      "appid": 2461990,
+      "buildid": "18950810",
+      "installdir": "TalesOfMaana-Lucy",
+      "options_rpy": {
+        "config_version": "0.7-beta",
+        "decoded_as": "utf-8-sig",
+        "exists": true,
+        "has_target_version_literal": true,
+        "sha256": "c25060340a77e77eb88c26c219a9bcbe62bf241e8e289107dddb8127dec45967",
+        "size": 8367
+      },
+      "original_rpy_files": 57,
+      "original_rpyc_files": 57,
+      "patch_replace_targets": 57,
+      "missing_original_targets": 0,
+      "extra_original_rpy": 0,
+      "markers_absent": true,
+      "original_rpy": [
+        {
+          "path": "game/tl/zh/common.rpy",
+          "size": 36612,
+          "sha256": "17b5e70b12c04380083f541ea2daf8590805df47af5c0b0231b8787a9f7aff78"
+        },
+        {
+          "path": "game/tl/zh/options.rpy",
+          "size": 4183,
+          "sha256": "ad809b22294222d53ec29db038d41f525d73d470d7af849f6ff565364b77fd22"
+        },
+        {
+          "path": "game/tl/zh/screens.rpy",
+          "size": 8180,
+          "sha256": "460be781c56679b0961f4f0aa6bdd02863b424fe04f9da9a63502d5b2d64cf3b"
+        },
+        {
+          "path": "game/tl/zh/script.rpy",
+          "size": 7352,
+          "sha256": "6ef4c016dd6a6d8f3c31a41b1c127badd148bdea8ac4620056e48d1f62ae6f13"
+        },
+        {
+          "path": "game/tl/zh/scripts/110_characters.rpy",
+          "size": 4624,
+          "sha256": "91c7a76a5ab868992c1f052a3262741cd9745b872b0c34bb6e43a17d4c8db26e"
+        },
+        {
+          "path": "game/tl/zh/scripts/203_achievement_backend.rpy",
+          "size": 641,
+          "sha256": "c878ee023116af4ffa0da5dfe6a7dc6b74063b068dc5b50474d5baac77b2bbda"
+        },
+        {
+          "path": "game/tl/zh/scripts/902_chapter_screen.rpy",
+          "size": 816,
+          "sha256": "ccd46bd6ad9b140672fd8ef02fc2ae3e74479ff503f5ee9cc4bd91cbdd87d3a6"
+        },
+        {
+          "path": "game/tl/zh/scripts/903_campaign_select.rpy",
+          "size": 365,
+          "sha256": "c59c2c7e43f26faa77b2b526ee7f6fd51c32cad2b482acbf0843eba54643a8cd"
+        },
+        {
+          "path": "game/tl/zh/scripts/904_project_progress.rpy",
+          "size": 1231,
+          "sha256": "6b0b51e31d05e01451d4d1363b114c56bdf008869df2bbfa8aa4c240a3dfccb6"
+        },
+        {
+          "path": "game/tl/zh/scripts/905_chronologie.rpy",
+          "size": 6994,
+          "sha256": "33cbfd5f08cdae4352f7e7e895abbb4835b3d787418d9895f7452a08c821c110"
+        },
+        {
+          "path": "game/tl/zh/scripts/906_achievements.rpy",
+          "size": 13229,
+          "sha256": "d80b473d8404f3bfedfdc0ff0d716f525321037208fea3d26d765564ac1a2fc2"
+        },
+        {
+          "path": "game/tl/zh/scripts/907_credits_screen.rpy",
+          "size": 1528,
+          "sha256": "d2b591f50343b726a1d2b54e148bba0f2a1bd6de5dc358e068f9f6aec4860d3b"
+        },
+        {
+          "path": "game/tl/zh/story/end.rpy",
+          "size": 999,
+          "sha256": "5fa994009eed92d91c35c3101d9a61b8fc0a4c7c95c3771f2d1c0e112138284f"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/01_accompagner_marian.rpy",
+          "size": 19638,
+          "sha256": "6d3f3af1447187db9f3d5b98914db933c639ba1a44d93eaaf249ba4a85cfe789"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/01_explorer_seule.rpy",
+          "size": 8287,
+          "sha256": "e5e2dc27121dcb9372d5941b58b72b7fce7cbd66706b61aff1fa37270084b77d"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/01_start.rpy",
+          "size": 23451,
+          "sha256": "6499dc74affdfe160bbaf2a081433cbf163d7ec77c3798dd03a9f4e2dc6e2279"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/02_marche.rpy",
+          "size": 19400,
+          "sha256": "92f80b0b16626c301ebf49d7b6bbf7b0b4991c329858c479fc9ff4677cdbeab3"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/02_quais.rpy",
+          "size": 9068,
+          "sha256": "43e0c7c84c9f1a8b89f96f311026c768ef480fcd5460ae769780976f1a695b64"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/03_retour.rpy",
+          "size": 3319,
+          "sha256": "80d282cd9ccefac73dec4c8b06c6c49946fd224e4b0e2991690e56ec21c57a5e"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/04_depart_storl.rpy",
+          "size": 28781,
+          "sha256": "5ef10a9da05b12e210c6841d37bece20f2beafe4dcc2c54579689ff9e2fa0dd6"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/05_embuscade.rpy",
+          "size": 34692,
+          "sha256": "40b93bc194156afc48cffc820568b7bca4f1acf344006fb369fe0a3b999c65e6"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/06_retour_sradiff.rpy",
+          "size": 21806,
+          "sha256": "0d240e205786a636dc372be066c204a283791d356f6907488b8313f98775f89c"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/07_taverne_premiere_visite.rpy",
+          "size": 19508,
+          "sha256": "13bd34afae66774753e7a5d28ccc49875b23afc865f4c46d68aab5156d500520"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/07_taverne_retour.rpy",
+          "size": 12700,
+          "sha256": "fc106c50c9d0d7c46bafdc2bf592d34b39f045be6bb3c9889ddbda8f90b32f03"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/08_voyage_mer.rpy",
+          "size": 11317,
+          "sha256": "748b01c6ae3831dd9bf5b0795cf1033660794295c2abcfddc2d4b1b914062fdb"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/09_arrivee_auraly.rpy",
+          "size": 17957,
+          "sha256": "955bd2a5ebecd87b01abe8645690d2f2fc17a7a0820cb9963dc413784ed03f00"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/10_porte_ordre.rpy",
+          "size": 9819,
+          "sha256": "85fbffca5cf4a4e9a018b41a45467eeab02559f8829061c8f47659a3161c196f"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_01/lucy/11_entree_ordre.rpy",
+          "size": 9180,
+          "sha256": "7c90d3cfb842e6e0978b6222c098569d2381153d80fd20a5d6e07efe72a79f7e"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/01_presentation.rpy",
+          "size": 5540,
+          "sha256": "e8f735ed72bc997d31b257703ab7118848d0b317d8c079e5b9691844371db9f7"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/02_couloirs.rpy",
+          "size": 12648,
+          "sha256": "2518c3670dd3b8f624e7e46b0cf1828e3a16ec34127a5934a6ca254d89d6b0e1"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/03_grand_maitre.rpy",
+          "size": 25776,
+          "sha256": "d8d6b60c6b1e501de379ac838ddba0465c760e359bd52e5424c31cb6a53d8a18"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/04_escaliers.rpy",
+          "size": 8699,
+          "sha256": "b9d6404153dfd122de93fe94970682f41bb55f4d0fedf566012b03cfc947fa01"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/05_refectoire.rpy",
+          "size": 18992,
+          "sha256": "b67dfaf8e13a63f870f53c9be8e4c6f06a43a109aeea15934e9a9d165a1b93f8"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/06_rose_binome.rpy",
+          "size": 9981,
+          "sha256": "317a5d427a7f13e824553407d7504fad1725a572623d6d87d8df62357f7b703b"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/07_pacte_porte.rpy",
+          "size": 7877,
+          "sha256": "ce4974375cebc610dd37693609af367cad2c052ebb84a5116253b262e2e415dc"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_02/lucy/08_pacte_rituel.rpy",
+          "size": 16506,
+          "sha256": "20b7712cc3933c749fdf37a855e1ae673bc6c6150b78551a8efde37f00276012"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/01_reveil.rpy",
+          "size": 19863,
+          "sha256": "39a6f6f173ef7bfd06de28fbef3c600164d55ab89882a1456e67d7f0e8a2d3a0"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/02_visite_lola.rpy",
+          "size": 22876,
+          "sha256": "04bbd9697cea1da8c6b929136945ae6e27c23134b36649f6c6106cd78ee9394c"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/03_exploration.rpy",
+          "size": 13919,
+          "sha256": "05300ea1e7c9f5eee7994ba2aacee04094d3de1af88adf472ac30e0fb25e51e9"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/04_bibliothecaire.rpy",
+          "size": 16577,
+          "sha256": "6c3097020790d957dec32b57e1cc394439aa1d53e7fb8a8ac829250894e18968"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/05_rose.rpy",
+          "size": 7741,
+          "sha256": "73a45a2c0e6a14f601a184cd7db36555f65040412480c2275c95a5b9eda34196"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/06_chambre.rpy",
+          "size": 4132,
+          "sha256": "ef6610b42b36e30e90321463f2a6349d79aef5ce8f5e7412fc2b1d34426368bd"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/07_siegfried.rpy",
+          "size": 10165,
+          "sha256": "c384322db2541211236e4921d22297969c2ce45d075c05c0ff6c515430448e47"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/08_confidences.rpy",
+          "size": 13859,
+          "sha256": "540b17c7f80d39989fe5639adb7041e9f35948e4f794141691a6b55bddf8b351"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/09_uniforme.rpy",
+          "size": 6203,
+          "sha256": "41cae2ec3788214b878320e74898dcb9eacb277129509e230386a46c0fb9c77a"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/10_baal.rpy",
+          "size": 11757,
+          "sha256": "58c81a481b9b8d48b7a4fee3d61aba19f8cafc9f8c846b308720bc2abe4d736f"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/11_embarquement.rpy",
+          "size": 4405,
+          "sha256": "a8312ab068fa8c6c12b44922052c45e0dd9de5553a351c1a18bd13bc21ab7d17"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/12_meditation.rpy",
+          "size": 14040,
+          "sha256": "35eb4858d503a082baa82e4d93cb41512af6371948cf4f6c31d95e004959f417"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/13_forme_chimerique.rpy",
+          "size": 12756,
+          "sha256": "88025f981c62dc6280573fcd34db6188043dd4e81bcf7397fdf568529ad94b4e"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_03/lucy/14_papillon_suite.rpy",
+          "size": 5155,
+          "sha256": "d62883af9cfedd65d160b7bcc6956503c135e994bcbbf1c45a4ef777521f4ea7"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_04/lucy/01_arrivee_magni.rpy",
+          "size": 7820,
+          "sha256": "07516b9278c584502bb4e124e191781496cbf9557d4507774fa7ff7aa756c8d6"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_04/lucy/02_installation.rpy",
+          "size": 10081,
+          "sha256": "1268cdb29d1318eb17eedf05153c56cd60080b521cbfe6cac52082aaf5007088"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_04/lucy/03_accident.rpy",
+          "size": 4609,
+          "sha256": "2fde7b4a5b8ee201896fd20e197e74848bc215b6719e58f7bffcce120488cd91"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_04/lucy/04_sauvetage.rpy",
+          "size": 15395,
+          "sha256": "6ad3e91dcef33a783bee963978ceb43995b8ea12e3959f394efd0e2b21441d45"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_04/lucy/05_retour.rpy",
+          "size": 3757,
+          "sha256": "15d3010ba47c5b48ebc2141abdb1020c71519f2ef1de91cc70b14bbd4b9863fa"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_04/lucy/06_consequences.rpy",
+          "size": 6467,
+          "sha256": "0abad8e3a3c5b9b396c660f283a3ecfae07cc65f43152a5860ea43cee47eea91"
+        },
+        {
+          "path": "game/tl/zh/story/chapter_04/lucy/07_depart.rpy",
+          "size": 4591,
+          "sha256": "83acce2a85114ec34738b43c6c09bcfa97a5eb472238c4093f5a0fdb699e5250"
+        }
+      ]
+    }
+  },
+  "evidence_note": "Original hashes are read-only evidence for the strict Tales recipe; full original bytes remain only on Steam Deck and are not included in this repository."
+}

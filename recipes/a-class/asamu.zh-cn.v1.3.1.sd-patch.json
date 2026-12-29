@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "id": "sd-l10n.asamu.zh-cn.v1",
+  "name": "A Story About My Uncle 简体中文完整汉化 v1.3.1（外部配方）",
+  "version": "1.3.1",
+  "appid": 278360,
+  "platforms": [
+    "proton"
+  ],
+  "category": "A",
+  "target_builds": [],
+  "license": {
+    "translations": "未在本地归档中确认开放许可；仅用于本地自有发布包核验，不随仓库分发译文。",
+    "code": "配方元数据仅用于本地验证；许可与再分发以原作者发布说明为准。",
+    "notice": "配方只含映射与哈希，不含补丁或游戏字节；不执行包内安装脚本。原版 SHA-256 来自作者项目的 01_原版备份，未经 Steam 服务器独立核验。",
+    "source": "ASAMU_简体中文完整汉化_v1.3.1.zip + 03_项目/ASAMU/01_原版备份"
+  },
+  "preconditions": [
+    {
+      "type": "dir_exists",
+      "path": "ASAMU/CookedPC"
+    },
+    {
+      "type": "dir_exists",
+      "path": "ASAMU/Localization/INT"
+    }
+  ],
+  "actions": [
+    {
+      "op": "replace_file",
+      "source": "files/ASAMU.int",
+      "target": "ASAMU/Localization/INT/ASAMU.int",
+      "sha256": "c9824ee39e903cc609d74d26102a04d84d1372128305d1fdf252593e9bc9a03a",
+      "expected_original_sha256": "071fcc1859c727f7acb0ab1edf48376cae807c62c44adb86a283f2f2d299501b"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/AG-BeautifulCity_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/AG-BeautifulCity_LOC_INT.upk",
+      "sha256": "c9b51eabb81ea5f7fd673f904cf593c0c125e03329d10f84185c2b7995295cc0",
+      "expected_original_sha256": "6970451bdb4e9e2e765ce1484739f90e55c3ea656d709ac96e53c99ebda86e50"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/AG-Darkcave_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/AG-Darkcave_LOC_INT.upk",
+      "sha256": "a73f9a890f1e33ffc2ca82994910f94c33290d67eafd25f72599a01a6fbf2f8f",
+      "expected_original_sha256": "de87016746e870cb1fdbfd6e0a1c3ea98deea98b0fdc7e841cdbcf5b1e2bdd68"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/AG-Epilogue_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/AG-Epilogue_LOC_INT.upk",
+      "sha256": "d080c5b8b785286d1f3a5f39295d104807e22c804f4131ac733abb5eda9c0d1e",
+      "expected_original_sha256": "c5d606b215970a0de3bd3468ef91a42449b450fb5d4482162672655b585ea894"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/AG-IceCave_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/AG-IceCave_LOC_INT.upk",
+      "sha256": "dd7e5b44ff4bc3a649785bcb9fceadd359f23ebe27d34de0c250c126427c07c3",
+      "expected_original_sha256": "ac57d3bd58bc6f214d6c2009891c1bb700bfca21034ae17c07c870e24a07a7b9"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/AG-ParadiseCave_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/AG-ParadiseCave_LOC_INT.upk",
+      "sha256": "aa846ec3c2e9073b7138da0e5487d450d75cd9f98dde670c8bffa4a40574f2e0",
+      "expected_original_sha256": "eeed9e5b246764b3a1ac1865ff2402d66fa180fcee304df25494442993539d35"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/AG-StarHaven_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/AG-StarHaven_LOC_INT.upk",
+      "sha256": "7af3af96aaf5fafaf237ee22be044dcb97c37553730816cee803a447ec221e23",
+      "expected_original_sha256": "4008ea8a0e390d198f7f4a307e6bce46176c7f31cc7e61e34e86e4b65d6b565b"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/AG-Workshop_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/AG-Workshop_LOC_INT.upk",
+      "sha256": "db54207d65ee3683132c588c9ca95e3a48f5fb1a2784ac00a904e23df7bce90a",
+      "expected_original_sha256": "1a174dc1f054a8b512a170c3e13c7aca25224ab4ae79de669dbe9aff44db6f94"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Maps/TheCore_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Maps/TheCore_LOC_INT.upk",
+      "sha256": "645016b611a4afa3e6edd840104825440c29d4f17f994545bf3a2a414050ab9f",
+      "expected_original_sha256": "62917ceaf564c1f43c341b1f3243c3f9e95db02ffd2a7cd5b4a1134b234977b1"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Startup.upk",
+      "target": "ASAMU/CookedPC/Startup.upk",
+      "sha256": "9f9f16264b6e57c5eab0eb8d2a27424a322092d98876f2990cfba4ea90cf8f3b",
+      "expected_original_sha256": "1b53315f25b4522391b43a156577561c323ec05d9cc1c9356ec52a5d8451798d"
+    },
+    {
+      "op": "replace_file",
+      "source": "files/Startup_LOC_INT.upk",
+      "target": "ASAMU/CookedPC/Startup_LOC_INT.upk",
+      "sha256": "0a6a0e0d4bba5f86431dc0d0ce815ab6e45c18ca6223a760f43a5ea0421957b4",
+      "expected_original_sha256": "b5db8b4222aad0150c52a4afd598aeafaa30083919c28e5be61b80f86b468c87"
+    }
+  ],
+  "notes": "真实包只读盘点：11 个 replace_file；ASAMU.int -> ASAMU/Localization/INT/ASAMU.int，其余 10 个 -> ASAMU/CookedPC/<相对路径>。expected_original_sha256 取自 03_项目/ASAMU/01_原版备份（_backup_INT、_backup_poc），新载荷 sha256 与包内 manifest.json 的 size/MD5 核验一致。未独立验证原版备份与当前正版 Steam 内容一致；如不匹配引擎会 fail-closed。"
+}

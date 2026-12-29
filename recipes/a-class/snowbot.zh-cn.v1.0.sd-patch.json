@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "sd-l10n.snowbot.zh-cn.v1",
+  "name": "SnowBot 简体中文汉化 v1.0（外部配方）",
+  "version": "1.0.0",
+  "appid": 4243940,
+  "platforms": [
+    "proton"
+  ],
+  "category": "A",
+  "target_builds": [],
+  "license": {
+    "translations": "未在本地归档中确认开放许可；仅用于本地自有发布包核验，不随仓库分发译文。",
+    "code": "配方元数据仅用于本地验证；包内脚本与构建物许可见原作者发布说明。",
+    "notice": "配方只含映射与 SHA-256，不含补丁或游戏字节；不执行包内安装脚本。使用须以自有/已授权补丁包与正版游戏为前提。",
+    "source": "SnowBot汉化补丁_v1.0.zip"
+  },
+  "preconditions": [
+    {
+      "type": "dir_exists",
+      "path": "SnowBot/Content/Paks"
+    }
+  ],
+  "actions": [
+    {
+      "op": "add_file",
+      "source": "SnowBot汉化补丁_v1.0/SnowBot_zh_P.pak",
+      "target": "SnowBot/Content/Paks/SnowBot_zh_P.pak",
+      "sha256": "980a0ef010291be3e39d3d60b3f00fcb8a81740ecdaf80be6730da3ad038a733"
+    }
+  ],
+  "notes": "真实包只读盘点：仅复制 SnowBot_zh_P.pak 到 Content/Paks；纯新增、不修改原版文件。参考本地发布包 SnowBot汉化补丁_v1.0.zip。"
+}
