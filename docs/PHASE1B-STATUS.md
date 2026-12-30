@@ -33,9 +33,16 @@
   - `list_lan_interfaces()` 精确过滤掉 `Meta 198.18.0.1/30` 与 `lo`，仅返回唯一真实局域网接口 `wlan0`。
 - 详情见 [deck-phase1b-backend-validation-2026-12-30.md](../research/deck-phase1b-backend-validation-2026-12-30.md)。
 
-## 4. 未验证项（Milestone 1B-Live 待办）
+## 4. 游戏模式 Decky v4.0.0 实机验收（2026-12-30 部分通关）
 
-- [ ] 推送 `main` 触发 [build-decky-plugin.yml](../.github/workflows/build-decky-plugin.yml) 构建 `dist/index.js`（当前本地代理晚高峰 `502` 待恢复后推送）；
-- [ ] 在 Steam Deck 实机 Decky Loader `v4.0.0` 下验证插件加载、`_unload`/`_uninstall` 生命周期与 QAM 暗色面板排版；
-- [ ] 实测手机摄像头扫码验证二维码与局域网传真包全链路（`预览 → 确认 → 进游戏验中文 → 回滚`）；
-- [ ] 实机验证 `SteamClient.System.RegisterForOnSuspendRequest` 与按电源键休眠唤醒后监听端口立即关闭。
+- [x] GitHub Actions（[build-decky-plugin.yml](../.github/workflows/build-decky-plugin.yml)）首次构建通过并产出 `DeckBabel-decky-plugin.zip`；
+- [x] Steam Deck 实机 Decky Loader `v4.0.0` 免 root 一把加载成功，QAM 暗色面板排版正常；
+- [x] `tomoon` 虚拟网卡共存下精确命中 `wlan0`，零依赖纯 Python 二维码经真机手机扫码直接打开上传页；
+- [x] 电源键休眠再唤醒后上传会话与二维码自动关闭。
+- 详见 [deck-phase1b-live-decky-2026-12-30.md](../research/deck-phase1b-live-decky-2026-12-30.md)。
+
+## 5. 待完成（Phase 1B.1 体验打磨与全链路收口）
+
+- [ ] 新增 **「短地址 + 6 位一次性配对码」**（方便电脑浏览器直接上传，输错 5 次熔断，与手机二维码并存）；
+- [ ] 在 Deck 上跑完一次真实上传 → `预览安装计划` → `确认执行事务安装` → `进游戏验中文` → `回滚原版` 闭环；
+- [ ] 复检并提交更新至 GitHub。
