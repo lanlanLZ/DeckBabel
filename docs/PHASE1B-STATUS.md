@@ -1,7 +1,7 @@
 # Phase 1B 当前状态（已收口：离线与 Steam Deck 游戏模式真机全链路验收通过）
 
 > 日期：2026-12-30  
-> 结论：**Phase 1B 已完整收口——Decky Loader `v4.0.0` 免 root 插件、GitHub Actions 自动构建、手机扫码与电脑短地址 + 6 位配对码双路传包、休眠自动关停、以及 SnowBot 真实补丁包「上传 → 自动匹配 → 预览 → 确认安装 → 进游戏中文 → 一键回滚」全链路均已在 Steam Deck 实机验证通过。**
+> 结论：**Phase 1B / 1B.2 已完整收口——Decky Loader `v4.0.0` 免 root 插件、GitHub Actions 自动构建（110 项测试）、手机扫码与电脑短地址 + 6 位配对码双路传包、`~/Downloads` 一键导入、固定端口 `18421`、设置与维护面板、LIFO 栈式叠装、卡片内联中文报错、休眠自动关停、以及 A 类全部 4/4 款真实游戏在 Decky UI 下的全链路闭环均已在 Steam Deck 实机验证通过。**
 
 ## 1. 三方协作闭环
 
@@ -41,8 +41,15 @@
 - [x] 电源键休眠再唤醒后上传会话与二维码自动关闭。
 - 详见 [deck-phase1b-live-decky-2026-12-30.md](../research/deck-phase1b-live-decky-2026-12-30.md)。
 
-## 5. Phase 1B.1 收口结果与后续方向
+## 5. Phase 1B.1 / 1B.2 收口结果与后续方向
 
-- [x] 新增 **「短地址 + 6 位一次性配对码」**（`GET /` + `POST /pair`，输错 5 次即熔断关闭，与手机二维码并存）；
-- [x] GitHub Actions 重建 `DeckBabel-decky-plugin_(1).zip` 并部署至 Steam Deck，实测完成 **电脑直连配对码上传 `SnowBot汉化补丁_v1.0.zip` → 自动匹配 → 预览安装计划 → 确认执行事务安装 → 进游戏有中文 → 一键回滚原版（中文恢复无）** 全链路闭环；
-- [ ] 后续可选：发布 GitHub Release（让普通玩家通过 Decky 开发者模式零 SSH 安装）、在插件 UI 下扩测 ASAMU / Scheherazade / Tales of Maana、增加可选固定端口或 `~/Downloads` 导入、进入 Phase 2（B 类二进制补丁纯 Python 移植）。
+- [x] **双路局域网传包（`a32f73f`）**：手机扫码 + 电脑 **「短地址 + 6 位一次性配对码」**（`GET /` + `POST /pair`，输错 5 次即熔断关闭）；
+- [x] **设置与维护面板（`40ca91b`）**：备份位置、单包上限、固定端口 `18421`、单次上传开关、一键清空收件箱、`~/Downloads` 一键导入、回滚二次确认 + 可选删除原版备份；
+- [x] **LIFO 栈式叠装（`55f2256`、`8b06944`）**：主包 + FixPack 双层叠装与逐层回滚，FixPack 前置校验 `game/fonts/cn.ttf`；全量测试扩展至 **110 项**并在 GitHub Actions CI 全绿通过；
+- [x] **卡片内联中文报错（`75c4991`）**：收件箱/游戏列表点击报错就地显示友好中文提示；
+- [x] **A 类 4/4 全游戏 Decky UI 通关**：
+  - `SnowBot`（`4243940`）：电脑 6 位配对码直传 → 预览 → 安装 → 中文正常 → 回滚干净；
+  - `Scheherazade`（`334850`）：FixPack 缺字体防呆拦截 → 主包 → 叠装 FixPack → 两次逐层回滚干净；
+  - `ASAMU`（`278360`）：电脑 6 位配对码直传（约 62.9 MiB，11 项覆写）→ 安装 → 中文正常 → 勾选删除备份回滚（`backup_purged: true`，目录与空父目录清空）；
+  - `Tales of Maana: Lucy`（`2461990`）：`~/Downloads` 一键导入 → 安装 → 中文正常 → 勾选删除备份回滚（`backup_purged: true`，目录与空父目录清空）；
+- [ ] 后续可选：发布 GitHub Release（让普通玩家通过 Decky 开发者模式零 SSH 安装）、进入 Phase 2（B 类二进制补丁纯 Python 移植）。

@@ -9,13 +9,13 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-3F8F5E?style=for-the-badge&amp;labelColor=26221C">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/PYTHON-3.10%2B-2E7FB0?style=for-the-badge&amp;labelColor=26221C">
-  <img alt="Tests: 107" src="https://img.shields.io/badge/TESTS-107%20TESTS-3F8F5E?style=for-the-badge&amp;labelColor=26221C">
+  <img alt="Tests: 110" src="https://img.shields.io/badge/TESTS-110%20TESTS-3F8F5E?style=for-the-badge&amp;labelColor=26221C">
   <img alt="Dependencies: 0" src="https://img.shields.io/badge/DEPENDENCIES-0-B98423?style=for-the-badge&amp;labelColor=26221C">
   <img alt="Phase 1B" src="https://img.shields.io/badge/STAGE-PHASE%201B-3F8F5E?style=for-the-badge&amp;labelColor=26221C">
 </p>
 
 <p align="center">
-  <img src="docs/assets/overview.svg" width="100%" alt="DeckBabel Phase 1B 概览：0 第三方依赖、107 项测试、5 份严格配方、Decky v4 插件真机验证通过">
+  <img src="docs/assets/overview.svg" width="100%" alt="DeckBabel Phase 1B 概览：0 第三方依赖、110 项测试、5 份严格配方、Decky v4 插件与 4/4 游戏真机验证通过">
 </p>
 
 DeckBabel 把 PC 端依赖 `.bat`、`.ps1` 或 `.exe` 的纯数据汉化补丁，整理成可校验、原子落盘、可无痕回滚的跨平台声明式清单，并封装为游戏模式里可直接使用的免 root Decky 插件。
@@ -26,15 +26,15 @@ DeckBabel 把 PC 端依赖 `.bat`、`.ps1` 或 `.exe` 的纯数据汉化补丁�
 > [!IMPORTANT]
 > **Phase 1A 与 Phase 1B 均已在真实 Steam Deck（SteamOS 3.9.10 / Python 3.14.6 / Decky Loader v4.0.0）完成真机验收。**
 > - **Phase 1A（CLI）**：A 类全部 4 款正版游戏（SnowBot / ASAMU / Scheherazade 主包 / Tales of Maana v1.2）均已完成真实游戏目录 `dry-run → apply → 进游戏验中文 → rollback / recover → 二次 dry-run 干净基线` 全闭环。
-> - **Phase 1B（Decky 插件 + 局域网传包）**：免 root 插件经 GitHub Actions 自动构建并在游戏模式一把点亮；实测精确过滤 `tomoon` 虚拟网卡（仅绑 `wlan0`）、手机扫纯 Python 二维码打开上传页、电源键休眠唤醒自动关停，并通过**电脑短地址 + 6 位一次性配对码**完成 `SnowBot` 上传 → 自动匹配 → 预览 → 确认安装 → 进游戏有中文 → 一键回滚原版全链路。
+> - **Phase 1B（Decky 插件 + 双路传包 + 4/4 UI 全通关）**：免 root 插件经 GitHub Actions 自动构建并在游戏模式一把点亮；实测精确过滤 `tomoon` 虚拟网卡（仅绑 `wlan0`）、手机扫纯 Python 二维码打开上传页、电脑短地址 + 6 位一次性配对码直传、`~/Downloads` 一键导入、固定端口 `18421`、一键清空收件箱、卡片内联中文报错、LIFO 栈式叠装、回滚可选删备份与休眠自动关停；**A 类全部 4/4 款正版游戏**均在 Decky 插件 UI 下完成全链路闭环。
 
 ## 当前进展
 
 - **零外部运行时依赖**：后端、最小局域网传包与 ISO/IEC 18004 二维码生成器均由纯 Python 3.10+ 标准库实现，免 root，不改 Steam 配置或系统根分区。
 - **双路免切桌面传包**：支持**手机扫二维码**与**电脑短地址 + 6 位一次性配对码**（输错 5 次熔断，无 TLS 的受信任局域网 HTTP）；自动过滤 `198.18.0.0/15`（`tomoon` / Clash fake-ip TUN）与 `IFF_POINTOPOINT` 虚拟接口。
-- **自动化测试 107 项**：GitHub Actions CI（Linux Python 3.12）自动跑全量测试并构建 `DeckBabel-decky-plugin` 产物；Steam Deck 实机 Python `3.14.6` 临时沙箱已验证 106 项 nodeps 基线全绿（`skipped=9` 为未上传的 247 MiB 可选真实 ZIP），后续新增 1 项 6 位配对码测试已本地通过并随 CI 跑绿。
+- **自动化测试 110 项**：GitHub Actions CI（Linux Python 3.12）自动跑全量测试并构建 `DeckBabel-decky-plugin` 产物；涵盖核心事务、安全回归、故障注入、LAN 上传、QR SVG、服务模拟、6 位配对码与 LIFO 叠装回归。
 - **严格外部配方 5 份**：覆盖 4 款 A 类游戏（SnowBot、A Story About My Uncle、1931: Scheherazade 主包与 FixPack、Tales of Maana: Lucy）。
-- **真机验收边界**：4 款游戏均已通过 CLI 真实目录闭环；Decky 插件 UI 已完成 `SnowBot` 端到端闭环，其余 3 款在插件 UI 下的扩测、GitHub Release 一键安装包与 Phase 2（B 类二进制补丁纯 Python 移植）列为后续项。
+- **真机验收状态**：A 类 **4/4 款游戏**均已分别通过 CLI 真实目录闭环与 Decky 插件 UI 全链路闭环（含 `Scheherazade` 主包 + FixPack 双层 LIFO 叠装与逐层回滚）；GitHub Release 一键安装包与 Phase 2（B 类二进制补丁纯 Python 移植）列为后续项。
 
 ## 核心设计
 
@@ -100,7 +100,7 @@ python -m cli recover --state-dir <状态目录> --json
 ├── cli/                # 离线命令行入口：inspect / dry-run / apply / status / rollback / recover
 ├── decky-plugin/       # Decky Loader v4.x 免 root 插件：后端服务、LAN 上传、QR SVG 与 React/TS 前端
 ├── recipes/a-class/    # 5 份 A 类脱敏严格外部配方，仅路径与 SHA-256
-├── tests/              # 107 项自动化测试：核心/安全/故障注入/LAN 上传/QR/服务模拟与可选真实包检查
+├── tests/              # 110 项自动化测试：核心/安全/故障注入/LAN 上传/QR/LIFO 叠装与可选真实包检查
 ├── docs/               # RFC-0001/0002 定稿、共识记录、阶段状态、三方复核报告与纸墨资产
 ├── research/           # 分类核查、真实包核验、SteamOS 沙箱与真机实装/Decky 验收记录
 └── .github/workflows/  # GitHub Actions CI：Python 单测 + pnpm 前端构建打包
@@ -125,10 +125,10 @@ python -m unittest discover -s tests
 
 - **Phase 1A：已完成（含 4 款 A 类游戏真实目录 CLI 闭环）**  
   离线 `core/` + `cli/`、严格 `sd-patch.json` v1、5 份脱敏外部配方、SteamOS 3.9.10 真机实装/中文渲染/回滚与 Ren'Py `.rpyc` 再生缓存修复。
-- **Phase 1B：已完成（Decky v4 插件与双路局域网传包真机通关）**  
-  免 root Decky Loader `v4.0.0` 插件、GitHub Actions 自动构建、手机二维码 + 电脑短地址 6 位一次性配对码、代理虚拟网卡过滤、`CLOCK_BOOTTIME` 休眠自动关停、SnowBot 全链路实测通过。
-- **后续候选（Phase 1B.2 / Phase 2 / Phase 3）**  
-  发布 GitHub Release 方便小白零 SSH 安装、在插件 UI 下扩测其余 3 款 A 类游戏、纯 Python 移植 B 类专用二进制差分补丁（`35MM` / `AfterHours`），以及更高风险运行时适配与签名配方源评估。
+- **Phase 1B / 1B.2：已完成（Decky v4 插件与 4/4 游戏 UI 全链路真机通关）**  
+  免 root Decky Loader `v4.0.0` 插件、GitHub Actions 自动构建、手机二维码 + 电脑短地址 6 位一次性配对码、`~/Downloads` 一键导入、固定端口 `18421`、设置与维护面板、LIFO 栈式叠装、卡片内联中文报错、回滚可选删除原版备份、代理虚拟网卡过滤、`CLOCK_BOOTTIME` 休眠自动关停，以及全部 4 款 A 类游戏端到端实测通过。
+- **后续候选（Release / Phase 2 / Phase 3）**  
+  发布 GitHub Release 方便小白零 SSH 安装、纯 Python 移植 B 类专用二进制差分补丁（`35MM` / `AfterHours`），以及更高风险运行时适配与签名配方源评估。
 
 ## 主要文档与验证记录
 
@@ -146,7 +146,7 @@ python -m unittest discover -s tests
 | [research/deck-steamos-validation-2026-12-29.md](research/deck-steamos-validation-2026-12-29.md) | Steam Deck / SteamOS 3.9.10 临时沙箱实测记录与零改动探针实证 |
 | [research/deck-live-game-verification-2026-12-30.md](research/deck-live-game-verification-2026-12-30.md) | A 类 4 款游戏真实目录实装、中文渲染验收与 `.rpyc` 再生修复记录 |
 | [research/deck-phase1b-backend-validation-2026-12-30.md](research/deck-phase1b-backend-validation-2026-12-30.md) | Phase 1B 后端 SteamOS Python 3.14.6、`CLOCK_BOOTTIME` 与网卡过滤实测 |
-| [research/deck-phase1b-live-decky-2026-12-30.md](research/deck-phase1b-live-decky-2026-12-30.md) | Decky v4.0.0 真机扫码、休眠自动关停与 PC 6 位配对码全链路验收 |
+| [research/deck-phase1b-live-decky-2026-12-30.md](research/deck-phase1b-live-decky-2026-12-30.md) | Decky v4.0.0 真机扫码、休眠关停、Phase 1B.2 功能与 4/4 游戏 UI 全链路验收 |
 | [docs/gemini-review-phase1b-rfc.md](docs/gemini-review-phase1b-rfc.md) | Phase 1B RFC 独立安全复审（Gemini Neon） |
 | [docs/dsh-review-phase1b-rfc.md](docs/dsh-review-phase1b-rfc.md) | Phase 1B RFC 独立核查与复审（DSH） |
 | [docs/gemini-code-review-phase1a-final.md](docs/gemini-code-review-phase1a-final.md) | Phase 1A 核心代码独立复核收口结论 |

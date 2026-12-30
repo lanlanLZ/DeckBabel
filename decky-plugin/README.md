@@ -3,8 +3,7 @@
 面向 SteamOS / Decky Loader v4.x 游戏模式的免 root 薄壳插件，复用 Phase 1A 纯 Python 标准库 `core/` 事务引擎。
 
 > **当前里程碑状态**
-> - **Milestone 1B-Offline（已完成）**：`backend/` 零依赖 Python 后端、安全最小 LAN 上传服务、ISO/IEC 18004 纯 Python QR SVG 生成器、`main.py` 异步薄壳及完整离线安全单测均已通过。
-> - **Milestone 1B-Live（待联网构建与实机验收）**：`src/` 前端 TypeScript/React 源码骨架已就绪，但当前离线开发机无全局 `node`/`npm`/`pnpm` 且 Steam Deck 处于休眠离线状态，**尚未执行 `pnpm run build` 生成 `dist/index.js`，也尚未在 Steam Deck 游戏模式实机联调**。
+> - **Phase 1B / 1B.2（已完成并实机全验收）**：`backend/` 零依赖 Python 后端、双路局域网传包（手机扫码 + 电脑短地址 6 位一次性配对码）、ISO/IEC 18004 纯 Python QR SVG 生成器、`~/Downloads` 一键导入、设置与维护面板（固定端口 `18421`、备份位置、单包上限、清空收件箱）、LIFO 栈式叠装、卡片内联中文报错与回滚可选删备份均已由 GitHub Actions 自动构建并在 Steam Deck（SteamOS `3.9.10` / Decky Loader `v4.0.0`）完成 A 类 **4/4 全游戏**实机通关。
 
 ## 目录说明
 
@@ -16,7 +15,7 @@
   - `recipe_store.py`：严格加载本地内置与用户导入的 A 类 `sd-patch.json` 配方
   - `lan_upload.py`：临时单会话 LAN 上传 HTTP 服务（强安全契约，见 [docs/RFC-0002-phase1b-decky-lan-upload.md](../docs/RFC-0002-phase1b-decky-lan-upload.md)）
   - `service.py`：写锁串行化、必填一次性 `confirm_token`、两阶段配方匹配与 `/proc` 游戏运行检测
-- `src/`：Decky v4 `@decky/api`（`definePlugin` / `callable`）+ `@decky/ui` 前端源码骨架（**待构建**）
+- `src/`：Decky v4 `@decky/api`（`definePlugin` / `callable`）+ `@decky/ui` 前端源码（由 GitHub Actions 自动构建 `dist/index.js`）
 
 ## 构建与打包（需具备 Node 18+ 与 pnpm 9+ 环境）
 
