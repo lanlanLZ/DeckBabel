@@ -20,6 +20,7 @@ import {
   stopLanUpload,
   updateSettings,
 } from "./api";
+import { BackupsPanel } from "./components/BackupsPanel";
 import { GamesPanel } from "./components/GamesPanel";
 import { InboxPanel } from "./components/InboxPanel";
 import { PreviewModal } from "./components/PreviewModal";
@@ -359,8 +360,13 @@ const Content = () => {
             busy={busy}
             gameErrors={gameErrors}
             onRollback={handleRollback}
-            onPurgeBackup={handlePurgeBackup}
             onRecoverAll={handleRecover}
+          />
+          <BackupsPanel
+            games={overview?.games ?? []}
+            busy={busy}
+            gameErrors={gameErrors}
+            onPurgeBackup={handlePurgeBackup}
           />
           {overview?.settings && (
             <SettingsPanel
