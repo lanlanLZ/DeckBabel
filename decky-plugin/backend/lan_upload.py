@@ -494,10 +494,13 @@ class LanUploadServer:
         ttl_sec: int = DEFAULT_TTL_SEC,
         single_use: bool = True,
         expect_manifest: bool = False,
+        preferred_port: int = 0,
         candidates: list[LanInterface] | None = None,
     ) -> dict:
         if ttl_sec < MIN_TTL_SEC or ttl_sec > MAX_TTL_SEC:
             raise ValueError(f"ttl_sec must be between {MIN_TTL_SEC} and {MAX_TTL_SEC}")
+        if isinstance(preferred_port, bool) or not isinstance(preferred_port, int) or (preferred_port != 0 and not (1024 <= preferred_port <= 65535)):
+            raise ValueError("preferred_port must be 0 or an integer between 1024 and 65535")
         iface = validate_bind_ip(
             ip,
             allow_loopback_for_test=self.allow_loopback_for_test,
@@ -511,10 +514,18 @@ class LanUploadServer:
         pin = f"{secrets.randbelow(1_000_000):06d}"
         session_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "_" + secrets.token_hex(4)
 
+        port_fallback = False
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
             srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            srv.bind((iface.ip, 0))
+            if preferred_port:
+                try:
+                    srv.bind((iface.ip, preferred_port))
+                except OSError:
+                    port_fallback = True
+                    srv.bind((iface.ip, 0))
+            else:
+                srv.bind((iface.ip, 0))
             srv.listen(MAX_CONCURRENT_CONNS)
             srv.settimeout(0.5)
             port = srv.getsockname()[1]
@@ -571,6 +582,7 @@ class LanUploadServer:
             "ip": iface.ip,
             "interface_name": iface.name,
             "port": port,
+            "port_fallback": port_fallback,
             "ttl_sec": ttl_sec,
             "single_use": bool(single_use),
             "expect_manifest": bool(expect_manifest),

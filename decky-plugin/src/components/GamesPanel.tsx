@@ -1,4 +1,5 @@
-import { ButtonItem, PanelSection, PanelSectionRow } from "@decky/ui";
+import { useState } from "react";
+import { ButtonItem, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
 import { GameEntry } from "../api";
 
 interface Props {
@@ -9,17 +10,20 @@ interface Props {
   onRecoverAll: () => void;
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  installed: "已安装",
-  rolled_back: "已回滚",
-  not_installed: "未安装",
-  outdated_game_build: "游戏已更新",
-  modified_externally: "外部改动",
-  needs_recovery: "待恢复",
-  rollback_failed: "回滚失败",
+const STATUS_META: Record<string, { label: string; color: string }> = {
+  installed: { label: "已安装", color: "#6dd58c" },
+  rolled_back: { label: "已回滚", color: "#9aa0a6" },
+  not_installed: { label: "未安装", color: "#9aa0a6" },
+  outdated_game_build: { label: "游戏已更新", color: "#fdd663" },
+  modified_externally: { label: "外部改动", color: "#fdd663" },
+  needs_recovery: { label: "待恢复", color: "#f28b82" },
+  rollback_failed: { label: "回滚失败", color: "#f28b82" },
 };
 
 export const GamesPanel = ({ games, pendingCount, busy, onRollback, onRecoverAll }: Props) => {
+  const [confirmAppid, setConfirmAppid] = useState<number | null>(null);
+  const [purgeBackup, setPurgeBackup] = useState<boolean>(false);
+
   return (
     <PanelSection title={`受管游戏 (${games.length})`}>
       {pendingCount > 0 && (
@@ -38,20 +42,67 @@ export const GamesPanel = ({ games, pendingCount, busy, onRollback, onRecoverAll
       ) : (
         games.map((g) => {
           const canRollback = ["installed", "outdated_game_build", "modified_externally"].includes(g.status);
+          const meta = STATUS_META[g.status] ?? { label: g.status, color: "#9aa0a6" };
+          const confirming = confirmAppid === g.appid;
+
           return (
             <PanelSectionRow key={g.appid}>
               <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px" }}>
                 <div style={{ fontSize: "13px", fontWeight: 600 }}>
                   {g.name}
                 </div>
-                <div style={{ fontSize: "11px", color: "#9aa0a6" }}>
-                  AppID {g.appid} · {STATUS_LABEL[g.status] ?? g.status}
+                <div style={{ fontSize: "11px", color: meta.color }}>
+                  AppID {g.appid} · {meta.label}
                   {g.patch_version ? ` · v${g.patch_version}` : ""}
+                  {g.modified_targets && g.modified_targets.length > 0
+                    ? `（改动 ${g.modified_targets.length} 项）`
+                    : ""}
                 </div>
-                {canRollback && (
-                  <ButtonItem layout="below" disabled={busy} onClick={() => onRollback(g.appid, false)}>
-                    回滚原版（保留备份）
+                {canRollback && !confirming && (
+                  <ButtonItem
+                    layout="below"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmAppid(g.appid);
+                      setPurgeBackup(false);
+                    }}
+                  >
+                    回滚原版
                   </ButtonItem>
+                )}
+                {confirming && (
+                  <div
+                    style={{
+                      padding: "8px",
+                      borderRadius: "6px",
+                      background: "rgba(255,255,255,0.05)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "6px",
+                    }}
+                  >
+                    <div style={{ fontSize: "12px", color: "#fdd663" }}>
+                      确认将「{g.name}」恢复为原版文件？
+                    </div>
+                    <ToggleField
+                      label="回滚校验通过后删除原版备份"
+                      checked={purgeBackup}
+                      onChange={setPurgeBackup}
+                    />
+                    <ButtonItem
+                      layout="below"
+                      disabled={busy}
+                      onClick={() => {
+                        setConfirmAppid(null);
+                        onRollback(g.appid, purgeBackup);
+                      }}
+                    >
+                      确认回滚
+                    </ButtonItem>
+                    <ButtonItem layout="below" disabled={busy} onClick={() => setConfirmAppid(null)}>
+                      取消
+                    </ButtonItem>
+                  </div>
                 )}
               </div>
             </PanelSectionRow>

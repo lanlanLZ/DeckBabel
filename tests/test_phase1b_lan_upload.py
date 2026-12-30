@@ -440,6 +440,30 @@ class LanUploadSecurityTests(unittest.TestCase):
             finally:
                 srv.stop()
 
+    def test_preferred_port_bind_and_occupied_fallback(self):
+        with tempfile.TemporaryDirectory() as td:
+            # Find a currently free port, then occupy it briefly.
+            blocker = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            blocker.bind(("127.0.0.1", 0))
+            blocker.listen(1)
+            busy_port = blocker.getsockname()[1]
+            srv, _, _ = self._make_server(Path(td))
+            try:
+                info1 = srv.start("127.0.0.1", ttl_sec=60, preferred_port=busy_port)
+                self.assertTrue(info1["port_fallback"])
+                self.assertNotEqual(info1["port"], busy_port)
+                srv.stop()
+                blocker.close()
+                blocker = None
+
+                info2 = srv.start("127.0.0.1", ttl_sec=60, preferred_port=busy_port)
+                self.assertFalse(info2["port_fallback"])
+                self.assertEqual(info2["port"], busy_port)
+            finally:
+                srv.stop()
+                if blocker is not None:
+                    blocker.close()
+
 
 if __name__ == "__main__":
     unittest.main()

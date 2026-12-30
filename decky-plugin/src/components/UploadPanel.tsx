@@ -165,6 +165,11 @@ export const UploadPanel = ({ onUploaded, onError }: Props) => {
                 <div style={{ fontSize: "11px", color: "#cfd3d7", wordBreak: "break-all", textAlign: "center" }}>
                   手机扫码 · 剩余 {status.remaining_sec ?? 0}s
                 </div>
+                {session.port_fallback && (
+                  <div style={{ fontSize: "11px", color: "#fdd663", textAlign: "center" }}>
+                    固定端口被占用，已自动切换为 {session.port}
+                  </div>
+                )}
                 <div
                   style={{
                     width: "100%",

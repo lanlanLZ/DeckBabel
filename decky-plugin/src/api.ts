@@ -28,6 +28,7 @@ export interface UploadSession {
   ip: string;
   interface_name: string;
   port: number;
+  port_fallback?: boolean;
   ttl_sec: number;
   single_use: boolean;
   expect_manifest: boolean;
@@ -142,6 +143,24 @@ export interface PluginSettings {
   max_upload_mb: number;
   upload_ttl_sec: number;
   single_use: boolean;
+  preferred_port: number;
+}
+
+export interface DownloadEntry {
+  name: string;
+  kind: "patch" | "manifest";
+  size: number;
+  mtime: number;
+}
+
+export interface ImportDownloadResult {
+  id: string;
+  kind: "patch" | "manifest";
+  display_name: string;
+  size: number;
+  sha256: string;
+  classification: string;
+  supported: boolean;
 }
 
 export interface OverviewData {
@@ -166,6 +185,9 @@ export const stopLanUpload = callable<[], RpcEnvelope<UploadStatus>>("stop_lan_u
 export const getUploadStatus = callable<[], RpcEnvelope<UploadStatus>>("get_upload_status");
 export const listInbox = callable<[], RpcEnvelope<InboxItem[]>>("list_inbox");
 export const deleteInboxItem = callable<[item_id: string], RpcEnvelope<{ deleted: string }>>("delete_inbox_item");
+export const clearInbox = callable<[], RpcEnvelope<{ cleared: number }>>("clear_inbox");
+export const listDownloads = callable<[], RpcEnvelope<DownloadEntry[]>>("list_downloads");
+export const importDownload = callable<[filename: string], RpcEnvelope<ImportDownloadResult>>("import_download");
 export const previewApply = callable<
   [inbox_id: string, recipe_id: string | null],
   RpcEnvelope<ApplyPlan>

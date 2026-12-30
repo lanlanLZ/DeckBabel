@@ -127,6 +127,15 @@ class Plugin:
     async def delete_inbox_item(self, item_id: str) -> dict[str, Any]:
         return await self._call(self._svc().delete_inbox_item, item_id)
 
+    async def clear_inbox(self) -> dict[str, Any]:
+        return await self._call(self._svc().clear_inbox)
+
+    async def list_downloads(self) -> dict[str, Any]:
+        return await self._call(self._svc().list_downloads)
+
+    async def import_download(self, filename: str) -> dict[str, Any]:
+        return await self._call(self._svc().import_download, filename)
+
     async def preview_apply(self, inbox_id: str, recipe_id: str | None = None) -> dict[str, Any]:
         return await self._call(self._svc().preview_apply, inbox_id, recipe_id)
 

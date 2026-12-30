@@ -8,6 +8,7 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import threading
 import time
 from dataclasses import dataclass
@@ -17,7 +18,8 @@ from typing import Callable
 from core.archive_zip import ArchiveReader
 from core.classifier import MAX_MANIFEST_BYTES, inspect_archive
 from core.errors import CoreError, ManifestError, PlanError, TransactionError
-from core.fsutil import atomic_write_json
+from core.fsutil import atomic_write_json, fsync_dir
+from core.path_guard import is_link_like, lstat_or_none
 from core.manifest_v1 import Manifest, parse_manifest
 from core.state_store import StateStore
 from core.steam_library import SteamGame, discover_steam_root, find_game, read_library_folders
@@ -51,6 +53,7 @@ _ALLOWED_SETTINGS_KEYS = frozenset({
     "max_upload_mb",
     "upload_ttl_sec",
     "single_use",
+    "preferred_port",
 })
 
 
@@ -60,6 +63,7 @@ def _default_settings() -> dict:
         "max_upload_mb": 512,
         "upload_ttl_sec": DEFAULT_TTL_SEC,
         "single_use": True,
+        "preferred_port": 0,
     }
 
 
@@ -90,6 +94,11 @@ def _validate_settings_patch(patch: dict, base: dict) -> dict:
         if not isinstance(su, bool):
             raise ValueError("single_use must be a boolean")
         merged["single_use"] = su
+    if "preferred_port" in patch:
+        pp = patch["preferred_port"]
+        if isinstance(pp, bool) or not isinstance(pp, int) or (pp != 0 and not (1024 <= pp <= 65535)):
+            raise ValueError("preferred_port must be 0 or an integer between 1024 and 65535")
+        merged["preferred_port"] = pp
     return merged
 
 
@@ -217,6 +226,7 @@ class DeckBabelService:
         *,
         bundled_recipes_dir: str | os.PathLike[str] | None = None,
         steam_root: str | os.PathLike[str] | None = None,
+        downloads_dir: str | os.PathLike[str] | None = None,
         allow_loopback_for_test: bool = False,
         logger: Callable[[str], None] | None = None,
         game_running_checker: Callable[[int, Path | None], str] = _check_game_running_proc,
@@ -230,6 +240,7 @@ class DeckBabelService:
         self.settings_path = self.settings_dir / "settings.json"
         self.bundled_recipes_dir = Path(bundled_recipes_dir) if bundled_recipes_dir else None
         self.explicit_steam_root = Path(steam_root) if steam_root else None
+        self.downloads_dir = Path(downloads_dir) if downloads_dir else (Path.home() / "Downloads")
         self.allow_loopback_for_test = bool(allow_loopback_for_test)
         self._log = logger or (lambda _msg: None)
         self._check_running = game_running_checker
@@ -491,6 +502,7 @@ class DeckBabelService:
             ttl_sec=ttl_sec if ttl_sec is not None else st["upload_ttl_sec"],
             single_use=single_use if single_use is not None else st["single_use"],
             expect_manifest=expect_manifest,
+            preferred_port=st["preferred_port"],
         )
 
     def stop_lan_upload(self) -> dict:
@@ -539,6 +551,159 @@ class DeckBabelService:
             if p.is_file() and not p.is_symlink():
                 p.unlink(missing_ok=True)
         return {"deleted": item_id}
+
+    def clear_inbox(self) -> dict:
+        with self._meta_lock:
+            old_items = list(self._inbox.values())
+            self._inbox.clear()
+            self._confirm_tokens.clear()
+            self._save_inbox_locked()
+        removed = 0
+        for item in old_items:
+            raw_path = item.get("path")
+            if isinstance(raw_path, str) and raw_path:
+                p = Path(raw_path)
+                try:
+                    if p.is_file() and not p.is_symlink():
+                        p.unlink(missing_ok=True)
+                        removed += 1
+                except OSError:
+                    pass
+        return {"cleared": removed}
+
+    def list_downloads(self) -> list[dict]:
+        """List top-level .zip and .sd-patch.json regular files in ~/Downloads (read-only)."""
+        d = self.downloads_dir
+        if not d.is_dir() or d.is_symlink():
+            return []
+        items: list[dict] = []
+        try:
+            entries = list(d.iterdir())
+        except OSError:
+            return []
+        for entry in entries:
+            name = entry.name
+            low = name.casefold()
+            if not (low.endswith(".zip") or low.endswith(".sd-patch.json")):
+                continue
+            st = lstat_or_none(entry)
+            if st is None or is_link_like(entry, st) or not stat.S_ISREG(st.st_mode):
+                continue
+            items.append({
+                "name": name,
+                "kind": "manifest" if low.endswith(".sd-patch.json") else "patch",
+                "size": st.st_size,
+                "mtime": st.st_mtime,
+            })
+        items.sort(key=lambda x: x["mtime"], reverse=True)
+        return items[:50]
+
+    def import_download(self, filename: str) -> dict:
+        """Safely import a single regular file from ~/Downloads into the inbox."""
+        if not isinstance(filename, str) or not filename or "/" in filename or "\\" in filename or ".." in filename or "\x00" in filename:
+            raise PlanError("invalid download filename", code="INVALID_FILENAME")
+        low = filename.casefold()
+        if low.endswith(".sd-patch.json"):
+            kind = "manifest"
+        elif low.endswith(".zip"):
+            kind = "patch"
+        else:
+            raise PlanError("only .zip and .sd-patch.json files are supported", code="UNSUPPORTED_FILE_TYPE")
+        d = self.downloads_dir
+        if not d.is_dir() or d.is_symlink():
+            raise PlanError("Downloads directory not available", code="DOWNLOADS_UNAVAILABLE")
+        src = d / filename
+        st = lstat_or_none(src)
+        if st is None or is_link_like(src, st) or not stat.S_ISREG(st.st_mode):
+            raise PlanError("file not found or is not a plain file", code="DOWNLOAD_NOT_FOUND")
+        limit = (self.get_settings()["max_upload_mb"] * 1024 * 1024) if kind == "patch" else MAX_MANIFEST_BYTES
+        if st.st_size <= 0 or st.st_size > limit:
+            raise PlanError(f"file size out of allowed range (1..{limit} bytes)", code="FILE_TOO_LARGE")
+        if self._inbox_total_bytes() + st.st_size > DEFAULT_INBOX_QUOTA_BYTES:
+            raise PlanError("inbox quota exceeded; clear old items first", code="INBOX_QUOTA_EXCEEDED")
+
+        self.upload_server._ensure_dirs()
+        session_id = "local_" + time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "_" + secrets.token_hex(4)
+        upload_id = f"{session_id}-{kind}-{secrets.token_hex(4)}"
+        tmp_path = self.upload_server.tmp_dir / f"{upload_id}.part"
+        hasher = hashlib.sha256()
+        copied = 0
+        try:
+            fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with src.open("rb") as fin, os.fdopen(fd, "wb") as fout:
+                while True:
+                    chunk = fin.read(64 * 1024)
+                    if not chunk:
+                        break
+                    copied += len(chunk)
+                    if copied > limit:
+                        raise PlanError("file grew past size limit during import", code="FILE_TOO_LARGE")
+                    fout.write(chunk)
+                    hasher.update(chunk)
+                fout.flush()
+                os.fsync(fout.fileno())
+            digest = hasher.hexdigest()
+
+            inspect_report: dict | None = None
+            manifest_summary: dict | None = None
+            if kind == "manifest":
+                manifest = parse_manifest(tmp_path.read_bytes())
+                manifest_summary = {
+                    "id": manifest.id,
+                    "name": manifest.name,
+                    "version": manifest.version,
+                    "appid": manifest.appid,
+                    "manifest_sha256": manifest.sha256,
+                    "action_count": len(manifest.actions),
+                }
+                final_name = f"{upload_id}.sd-patch.json"
+            else:
+                report = inspect_archive(tmp_path)
+                report.pop("archive", None)
+                if report.get("classification") == "invalid_archive":
+                    raise PlanError("selected file is not a valid safe zip archive", code="INVALID_ARCHIVE")
+                traits = set(report.get("detected_traits") or [])
+                dangerous = sorted(traits & _DANGEROUS_TRAITS)
+                if dangerous and report.get("classification") == "A":
+                    report["ok"] = False
+                    report["supported"] = False
+                    report["classification"] = "B" if "binary_patch_payload" in dangerous else "C"
+                    report["reason"] = "archive contains forbidden executable/runtime/binary payload"
+                    report["error"] = {"code": "UNSUPPORTED_PATCH", "message": report["reason"]}
+                inspect_report = report
+                final_name = f"{upload_id}.zip"
+
+            final_path = self.inbox_dir / final_name
+            os.replace(tmp_path, final_path)
+            tmp_path = None
+            fsync_dir(self.inbox_dir)
+            rec = UploadedFileRecord(
+                upload_id=upload_id,
+                session_id=session_id,
+                kind=kind,
+                display_name=filename[:120],
+                stored_path=final_path,
+                size=copied,
+                sha256=digest,
+                inspect_report=inspect_report,
+                manifest_summary=manifest_summary,
+            )
+            self._on_upload_received(rec)
+            return {
+                "id": upload_id,
+                "kind": kind,
+                "display_name": filename[:120],
+                "size": copied,
+                "sha256": digest,
+                "classification": inspect_report.get("classification") if inspect_report else "manifest",
+                "supported": inspect_report.get("supported") if inspect_report else True,
+            }
+        finally:
+            if tmp_path is not None:
+                try:
+                    tmp_path.unlink()
+                except OSError:
+                    pass
 
     def list_games(self) -> list[dict]:
         store = StateStore(self.state_dir)

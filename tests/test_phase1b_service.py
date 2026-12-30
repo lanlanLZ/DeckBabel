@@ -236,6 +236,57 @@ class Phase1BServiceTests(unittest.TestCase):
                 else:
                     sys.modules["decky"] = old_decky
 
+    def test_downloads_import_clear_inbox_and_preferred_port_setting(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            dl = base / "Downloads"
+            dl.mkdir()
+            good_zip = _make_zip({"patch/a.txt": b"hello"})
+            (dl / "good.zip").write_bytes(good_zip)
+            (dl / "trojan.zip").write_bytes(_make_zip({"patch/a.txt": b"ok", "evil.dll": b"MZ"}))
+            (dl / "notzip.zip").write_bytes(b"garbage")
+            (dl / "ignore.txt").write_text("nope", encoding="utf-8")
+
+            svc = svc_mod.DeckBabelService(
+                base / "runtime",
+                base / "settings",
+                downloads_dir=dl,
+                allow_loopback_for_test=True,
+                game_running_checker=lambda _a, _d: "not_running",
+            )
+            try:
+                # Only .zip / .sd-patch.json listed.
+                listed = [x["name"] for x in svc.list_downloads()]
+                self.assertEqual(set(listed), {"good.zip", "trojan.zip", "notzip.zip"})
+
+                # Traversal filename rejected.
+                with self.assertRaises(PlanError) as cm:
+                    svc.import_download("../evil.zip")
+                self.assertEqual(cm.exception.code, "INVALID_FILENAME")
+
+                # Corrupt zip rejected.
+                with self.assertRaises(PlanError) as cm2:
+                    svc.import_download("notzip.zip")
+                self.assertEqual(cm2.exception.code, "INVALID_ARCHIVE")
+
+                # Valid zip imported cleanly.
+                imp = svc.import_download("good.zip")
+                self.assertEqual(imp["kind"], "patch")
+                self.assertEqual(len(svc.list_inbox()), 1)
+
+                # Clear inbox removes imported files.
+                clr = svc.clear_inbox()
+                self.assertEqual(clr["cleared"], 1)
+                self.assertEqual(svc.list_inbox(), [])
+
+                # preferred_port validation.
+                st = svc.update_settings({"preferred_port": 18421})
+                self.assertEqual(st["preferred_port"], 18421)
+                with self.assertRaises(ValueError):
+                    svc.update_settings({"preferred_port": 80})
+            finally:
+                svc.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()
