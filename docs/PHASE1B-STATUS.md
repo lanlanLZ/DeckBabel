@@ -25,10 +25,17 @@
 - **`decky-plugin/src/` 与工程配置**：锁定 `@decky/api: 1.1.3`、`@decky/ui: 4.11.0`、`@decky/rollup: 1.0.2`，完成 `UploadPanel` / `InboxPanel` / `PreviewModal` / `GamesPanel` 静态源码骨架（**未编译**）。
 - **测试**：新增 4 个 Phase 1B 测试文件（15 项测试），全量 `python -m unittest discover -s tests` 覆盖安全与回归（详见提交说明）。
 
-## 3. 未验证项（Milestone 1B-Live 待办）
+## 3. SteamOS 实机后端验证（2026-12-30 已通过）
 
-- [ ] 在具备 Node 18+ / pnpm 9+ 的环境执行 `pnpm install && pnpm run typecheck && pnpm run build`，产出 `dist/index.js` 并提交 lockfile；
+- 在真实 Steam Deck（SteamOS `3.9.10` / Python `3.14.6` / `ext4` / `tomoon` 共存）临时沙箱实测：
+  - `Ran 106 tests in 20.753s — OK (skipped=9)`（Phase 1B 全部 15 项测试 100% 通过）；
+  - `CLOCK_BOOTTIME` 可用（`True`）；
+  - `list_lan_interfaces()` 精确过滤掉 `Meta 198.18.0.1/30` 与 `lo`，仅返回唯一真实局域网接口 `wlan0`。
+- 详情见 [deck-phase1b-backend-validation-2026-12-30.md](../research/deck-phase1b-backend-validation-2026-12-30.md)。
+
+## 4. 未验证项（Milestone 1B-Live 待办）
+
+- [ ] 推送 `main` 触发 [build-decky-plugin.yml](../.github/workflows/build-decky-plugin.yml) 构建 `dist/index.js`（当前本地代理晚高峰 `502` 待恢复后推送）；
 - [ ] 在 Steam Deck 实机 Decky Loader `v4.0.0` 下验证插件加载、`_unload`/`_uninstall` 生命周期与 QAM 暗色面板排版；
-- [ ] 启用 `tomoon` 虚拟网卡状态下实测确认仅展示 `wlan0`，并用真实手机摄像头扫码验证二维码与局域网传真包全链路（`预览 → 确认 → 进游戏验中文 → 回滚`）；
-- [ ] 实机验证 `SteamClient.System.RegisterForOnSuspendRequest` 与按电源键休眠唤醒后监听端口立即关闭；
-- [ ] 经 DSH / 用户终验后再推送至 GitHub 公开仓库。
+- [ ] 实测手机摄像头扫码验证二维码与局域网传真包全链路（`预览 → 确认 → 进游戏验中文 → 回滚`）；
+- [ ] 实机验证 `SteamClient.System.RegisterForOnSuspendRequest` 与按电源键休眠唤醒后监听端口立即关闭。
