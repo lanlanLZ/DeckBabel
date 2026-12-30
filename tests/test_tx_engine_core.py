@@ -297,9 +297,9 @@ class TransactionCoreTests(unittest.TestCase):
             id="sd-l10n.sim-conflict.v1",
             preconditions=[{"type": "dir_exists", "path": "game"}],
         )
-        z_main = sb.make_zip({"payload/cn.ttf": b"font bytes", "payload/base.rpyc": b"zh base"}, add_manifest=m_main_dict)
-        z_fix = sb.make_zip({"payload/fix.rpyc": b"fixed rpyc", "payload/zz_fix.rpy": b"fix script"}, add_manifest=m_fix_dict)
-        z_conflict = sb.make_zip({"payload/base.rpyc": b"conflicting"}, add_manifest=m_conflict_dict)
+        z_main = sb.make_zip({"payload/cn.ttf": b"font bytes", "payload/base.rpyc": b"zh base"}, name="main.zip", add_manifest=m_main_dict)
+        z_fix = sb.make_zip({"payload/fix.rpyc": b"fixed rpyc", "payload/zz_fix.rpy": b"fix script"}, name="fix.zip", add_manifest=m_fix_dict)
+        z_conflict = sb.make_zip({"payload/base.rpyc": b"conflicting"}, name="conflict.zip", add_manifest=m_conflict_dict)
         with ArchiveReader(z_main) as r:
             m_main, _ = load_recipe_for_archive(r)
         with ArchiveReader(z_fix) as r:
