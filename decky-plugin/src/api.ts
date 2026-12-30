@@ -145,6 +145,12 @@ export interface GameEntry {
   modified_targets?: string[];
   layer_count?: number;
   layers?: GameLayerSummary[];
+  backup_exists?: boolean;
+  backup_bytes?: number;
+  backup_file_count?: number;
+  backup_purged?: boolean;
+  backup_root?: string | null;
+  backup_tx_dir?: string | null;
   recipe_available?: RecipeSummary;
 }
 
@@ -210,6 +216,10 @@ export const rollbackGame = callable<
   [appid: number, purge_backup: boolean],
   RpcEnvelope<{ status: string; appid: number; tx_id: string; backup_purged?: boolean }>
 >("rollback_game");
+export const purgeGameBackup = callable<
+  [appid: number],
+  RpcEnvelope<{ appid: number; status: string; backup_purged: boolean; freed_bytes: number; removed_files: number }>
+>("purge_game_backup");
 export const recoverAll = callable<
   [appid: number | null],
   RpcEnvelope<{ recovered: Array<{ appid: number; tx_id: string; status: string }> }>

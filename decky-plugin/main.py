@@ -150,6 +150,9 @@ class Plugin:
     async def rollback_game(self, appid: int, purge_backup: bool = False) -> dict[str, Any]:
         return await self._call(self._svc().rollback_game, int(appid), purge_backup=bool(purge_backup))
 
+    async def purge_game_backup(self, appid: int) -> dict[str, Any]:
+        return await self._call(self._svc().purge_game_backup, int(appid))
+
     async def recover_all(self, appid: int | None = None) -> dict[str, Any]:
         return await self._call(self._svc().recover_all, int(appid) if appid is not None else None)
 

@@ -287,6 +287,96 @@ class Phase1BServiceTests(unittest.TestCase):
             finally:
                 svc.shutdown()
 
+    def test_purge_backup_refused_while_installed_and_succeeds_after_rollback(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            steam_root = base / "steam"
+            game_dir = _make_fake_steam(steam_root, 4243940, "SnowBot", "SnowBot", "21982316")
+            old_bytes = b"orig backup bytes" * 16
+            new_bytes = b"patched bytes" * 8
+            (game_dir / "data" / "text.txt").write_bytes(old_bytes)
+
+            payload_zip = _make_zip({"patch/text.txt": new_bytes})
+            recipe = {
+                "schema_version": 1,
+                "id": "sd-l10n.snowbot-bak.zh-cn.v1",
+                "name": "SnowBot Backup Test",
+                "version": "1.0.0",
+                "appid": 4243940,
+                "platforms": ["proton"],
+                "category": "A",
+                "target_builds": [],
+                "license": {"translations": "test", "code": "MIT", "notice": "test"},
+                "preconditions": [{"type": "dir_exists", "path": "data"}],
+                "actions": [{
+                    "op": "replace_file",
+                    "source": "patch/text.txt",
+                    "target": "data/text.txt",
+                    "expected_original_sha256": hashlib.sha256(old_bytes).hexdigest(),
+                    "sha256": hashlib.sha256(new_bytes).hexdigest(),
+                }],
+                "notes": "backup purge test",
+            }
+            bundled = base / "bundled"
+            bundled.mkdir()
+            (bundled / "snowbot.json").write_text(json.dumps(recipe), encoding="utf-8")
+
+            svc = svc_mod.DeckBabelService(
+                base / "runtime",
+                base / "settings",
+                bundled_recipes_dir=bundled,
+                steam_root=steam_root,
+                allow_loopback_for_test=True,
+                game_running_checker=lambda _a, _d: "not_running",
+            )
+            try:
+                sess = svc.start_lan_upload("127.0.0.1", ttl_sec=60, single_use=True)
+                token = sess["url"].rsplit("/u/", 1)[1]
+                st, resp = _put_raw(sess["ip"], sess["port"], token, "patch", "snowbot.zip", payload_zip)
+                self.assertEqual(st, 201)
+                inbox_id = resp["upload_id"]
+                plan = svc.preview_apply(inbox_id, None)
+                svc.confirm_apply(inbox_id, None, plan["confirm_token"])
+
+                # Installed game exposes backup info and refuses manual purge.
+                ov1 = svc.get_overview()
+                g1 = ov1["games"][0]
+                self.assertTrue(g1["backup_exists"])
+                self.assertEqual(g1["backup_bytes"], len(old_bytes))
+                self.assertEqual(g1["backup_file_count"], 1)
+                with self.assertRaises(TransactionError) as cm:
+                    svc.purge_game_backup(4243940)
+                self.assertEqual(cm.exception.code, "BACKUP_IN_USE")
+
+                # Rollback without purging leaves backup intact; simulate an orphaned layer backup too.
+                svc.rollback_game(4243940, purge_backup=False)
+                orphan_bytes = b"orphan layer backup"
+                orphan = steam_root / ".steam-deck-l10n-backups" / "4243940" / "sd-l10n.old.layer" / "20260101T000000Z_ab" / "backups"
+                orphan.mkdir(parents=True, exist_ok=True)
+                (orphan / "0000.orig").write_bytes(orphan_bytes)
+
+                ov2 = svc.get_overview()
+                g2 = ov2["games"][0]
+                self.assertEqual(g2["status"], "rolled_back")
+                self.assertTrue(g2["backup_exists"])
+                self.assertEqual(g2["backup_bytes"], len(old_bytes) + len(orphan_bytes))
+                self.assertEqual(g2["backup_file_count"], 2)
+
+                # Purge removes both main and leftover layer backups and empty parent dirs.
+                res = svc.purge_game_backup(4243940)
+                self.assertTrue(res["backup_purged"])
+                self.assertEqual(res["freed_bytes"], len(old_bytes) + len(orphan_bytes))
+                self.assertEqual(res["removed_files"], 2)
+                self.assertFalse((steam_root / ".steam-deck-l10n-backups" / "4243940").exists())
+
+                ov3 = svc.get_overview()
+                g3 = ov3["games"][0]
+                self.assertFalse(g3["backup_exists"])
+                self.assertTrue(g3["backup_purged"])
+                self.assertEqual(g3["backup_bytes"], 0)
+            finally:
+                svc.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -930,6 +930,20 @@ class DeckBabelService:
                 self._busy_op = None
             self._tx_lock.release()
 
+    def purge_game_backup(self, appid: int) -> dict:
+        if not self._tx_lock.acquire(blocking=False):
+            raise TransactionError("another write operation is in progress", code="BUSY")
+        try:
+            with self._meta_lock:
+                self._busy_op = "purge_backup"
+            store = StateStore(self.state_dir)
+            engine = TransactionEngine(store)
+            return engine.purge_backup(int(appid))
+        finally:
+            with self._meta_lock:
+                self._busy_op = None
+            self._tx_lock.release()
+
     def recover_all(self, appid: int | None = None) -> dict:
         if not self._tx_lock.acquire(blocking=False):
             raise TransactionError("another write operation is in progress", code="BUSY")

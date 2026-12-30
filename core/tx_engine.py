@@ -958,6 +958,188 @@ class TransactionEngine:
                 raise TransactionError(f"backup path is not a plain directory: {cur}; refusing purge", code="BACKUP_PURGE_REFUSED")
         return cur
 
+    @staticmethod
+    def _validate_backup_root_and_app_dir(appid: int, state: dict) -> tuple[Path, Path] | None:
+        """Return (backup_root, app_dir) only when both are non-link plain directories."""
+        raw = state.get("backup_tx_dir")
+        stored_root = state.get("backup_root")
+        if isinstance(stored_root, str) and stored_root:
+            backup_root = Path(stored_root)
+        elif isinstance(raw, str) and raw:
+            tx_dir = Path(raw)
+            if not tx_dir.is_absolute():
+                return None
+            try:
+                backup_root = tx_dir.parents[2]
+            except IndexError:
+                return None
+        else:
+            return None
+        if not backup_root.is_absolute():
+            return None
+        root_st = lstat_or_none(backup_root)
+        if root_st is None or is_link_like(backup_root, root_st) or not stat.S_ISDIR(root_st.st_mode):
+            return None
+        app_dir = backup_root / str(int(appid))
+        app_st = lstat_or_none(app_dir)
+        if app_st is None:
+            return None
+        if is_link_like(app_dir, app_st) or not stat.S_ISDIR(app_st.st_mode):
+            raise TransactionError(f"backup app directory is not a plain directory: {app_dir}; refusing access", code="BACKUP_PURGE_REFUSED")
+        try:
+            app_dir.relative_to(backup_root)
+        except ValueError as exc:
+            raise TransactionError("backup app directory escapes backup root; refusing access", code="BACKUP_PURGE_REFUSED") from exc
+        return backup_root, app_dir
+
+    @staticmethod
+    def _measure_plain_dir(root: Path) -> tuple[int, int]:
+        """Count regular non-symlink files and total bytes inside root."""
+        total_bytes = 0
+        file_count = 0
+        stack = [root]
+        while stack:
+            cur = stack.pop()
+            try:
+                with os.scandir(cur) as it:
+                    for entry in it:
+                        try:
+                            st = entry.stat(follow_symlinks=False)
+                        except OSError:
+                            continue
+                        p = Path(entry.path)
+                        if is_link_like(p, st):
+                            continue
+                        if stat.S_ISDIR(st.st_mode):
+                            stack.append(p)
+                        elif stat.S_ISREG(st.st_mode):
+                            total_bytes += st.st_size
+                            file_count += 1
+            except OSError:
+                continue
+        return total_bytes, file_count
+
+    @classmethod
+    def _inspect_backup(cls, appid: int, state: dict | None) -> dict:
+        if not state:
+            return {
+                "backup_exists": False,
+                "backup_bytes": 0,
+                "backup_file_count": 0,
+                "backup_purged": False,
+                "backup_root": None,
+            }
+        backup_root_str = state.get("backup_root")
+        try:
+            pair = cls._validate_backup_root_and_app_dir(appid, state)
+        except TransactionError:
+            return {
+                "backup_exists": False,
+                "backup_bytes": 0,
+                "backup_file_count": 0,
+                "backup_purged": bool(state.get("backup_purged")),
+                "backup_root": backup_root_str,
+            }
+        if pair is None:
+            return {
+                "backup_exists": False,
+                "backup_bytes": 0,
+                "backup_file_count": 0,
+                "backup_purged": bool(state.get("backup_purged")),
+                "backup_root": backup_root_str,
+            }
+        backup_root, app_dir = pair
+        total_bytes, file_count = cls._measure_plain_dir(app_dir)
+        return {
+            "backup_exists": file_count > 0 or app_dir.exists(),
+            "backup_bytes": total_bytes,
+            "backup_file_count": file_count,
+            "backup_purged": bool(state.get("backup_purged")) and file_count == 0,
+            "backup_root": str(backup_root),
+        }
+
+    def purge_backup(self, appid: int) -> dict:
+        """Delete stored backups for an already rolled-back AppID (fail-closed)."""
+        if self.store.pending_for_app(appid):
+            raise TransactionError(
+                f"AppID {appid} has an incomplete transaction; run recover first",
+                code="NEEDS_RECOVERY",
+            )
+        state = self.store.load_state(appid)
+        if state is None:
+            raise TransactionError(f"no managed patch state for AppID {appid}", code="NOT_INSTALLED")
+        if state.get("status") != "rolled_back":
+            raise TransactionError(
+                f"cannot delete backup while AppID {appid} is in status {state.get('status')!r}; rollback first",
+                code="BACKUP_IN_USE",
+            )
+        freed_bytes = 0
+        removed_files = 0
+
+        # 1) Remove the state's exact validated transaction directory if still present.
+        tx_dir = self._purgeable_backup_tx_dir(appid, state)
+        if tx_dir is not None:
+            b, c = self._measure_plain_dir(tx_dir)
+            freed_bytes += b
+            removed_files += c
+            shutil.rmtree(tx_dir, ignore_errors=False)
+            stored_root = state.get("backup_root")
+            backup_root = Path(stored_root) if isinstance(stored_root, str) and stored_root else tx_dir.parents[2]
+            for parent in (tx_dir.parent, tx_dir.parent.parent):
+                try:
+                    if parent == backup_root:
+                        break
+                    parent.relative_to(backup_root)
+                    pst = lstat_or_none(parent)
+                    if pst is None or is_link_like(parent, pst) or not stat.S_ISDIR(pst.st_mode):
+                        break
+                    parent.rmdir()
+                except (ValueError, OSError):
+                    break
+
+        # 2) Clean any leftover rolled-back layer backups strictly under <backup_root>/<appid>.
+        pair = self._validate_backup_root_and_app_dir(appid, state)
+        if pair is not None:
+            backup_root, app_dir = pair
+            for patch_dir in list(app_dir.iterdir()):
+                pst = lstat_or_none(patch_dir)
+                if pst is None or is_link_like(patch_dir, pst) or not stat.S_ISDIR(pst.st_mode):
+                    raise TransactionError(
+                        f"unexpected non-directory entry in backup directory: {patch_dir}; refusing purge",
+                        code="BACKUP_PURGE_REFUSED",
+                    )
+                for layer_tx_dir in list(patch_dir.iterdir()):
+                    lst = lstat_or_none(layer_tx_dir)
+                    if lst is None or is_link_like(layer_tx_dir, lst) or not stat.S_ISDIR(lst.st_mode):
+                        raise TransactionError(
+                            f"unexpected non-directory entry in backup layer directory: {layer_tx_dir}; refusing purge",
+                            code="BACKUP_PURGE_REFUSED",
+                        )
+                    layer_tx_dir.relative_to(backup_root)
+                    b, c = self._measure_plain_dir(layer_tx_dir)
+                    freed_bytes += b
+                    removed_files += c
+                    shutil.rmtree(layer_tx_dir, ignore_errors=False)
+                try:
+                    patch_dir.rmdir()
+                except OSError:
+                    pass
+            try:
+                app_dir.rmdir()
+            except OSError:
+                pass
+
+        state["backup_purged"] = True
+        state["backup_purged_at"] = _utc_now()
+        self.store.save_state(appid, state)
+        return {
+            "appid": int(appid),
+            "status": "rolled_back",
+            "backup_purged": True,
+            "freed_bytes": freed_bytes,
+            "removed_files": removed_files,
+        }
+
     # -------------------------------------------------------------------- status
     def status(self, appid: int, *, current_buildid: str | None = None) -> dict:
         pending = self.store.pending_for_app(appid)
@@ -1026,6 +1208,7 @@ class TransactionEngine:
             "rolled_back_at": state.get("rolled_back_at"),
             "layer_count": len(layer_summaries) if status != "rolled_back" else 0,
             "layers": layer_summaries if status != "rolled_back" else [],
+            **self._inspect_backup(appid, state),
             "state": state,
         }
 

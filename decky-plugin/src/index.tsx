@@ -14,6 +14,7 @@ import {
   importDownload,
   listDownloads,
   previewApply,
+  purgeGameBackup,
   recoverAll,
   rollbackGame,
   stopLanUpload,
@@ -46,6 +47,21 @@ const formatRpcError = (code: string, message: string): string => {
   }
   if (code === "ORIGINAL_HASH_MISMATCH") {
     return `原版文件版本/哈希不匹配，已安全拦截：${message}`;
+  }
+  if (code === "BACKUP_IN_USE") {
+    return "该游戏目前仍打着补丁，不能删除原版备份！请先回滚原版后再删除备份。";
+  }
+  if (code === "BACKUP_PURGE_REFUSED") {
+    return `备份目录校验未通过，已安全拒绝删除：${message}`;
+  }
+  if (code === "BACKUP_MISSING") {
+    return "原版备份已缺失，无法自动还原，请在 Steam 中「验证游戏文件的完整性」。";
+  }
+  if (code === "BACKUP_CORRUPT") {
+    return "原版备份校验失败（文件可能损坏），已安全拦截，请在 Steam 中「验证游戏文件的完整性」。";
+  }
+  if (code === "NEEDS_RECOVERY") {
+    return "该游戏存在未完成事务，请先点击「幂等恢复未完成事务」。";
   }
   return `${code}: ${message}`;
 };
@@ -225,6 +241,30 @@ const Content = () => {
     }
   };
 
+  const handlePurgeBackup = async (appid: number) => {
+    setBusy(true);
+    setMessage(null);
+    setGameErrors((prev) => {
+      const next = { ...prev };
+      delete next[appid];
+      return next;
+    });
+    try {
+      const res = await purgeGameBackup(appid);
+      if (res.ok && res.data) {
+        const mb = (res.data.freed_bytes / (1024 * 1024)).toFixed(res.data.freed_bytes >= 10 * 1024 * 1024 ? 1 : 2);
+        setMessage(`已删除 AppID ${appid} 的原版备份（清理 ${res.data.removed_files} 个文件，释放 ${mb} MiB）`);
+        await refresh(false);
+      } else if (res.error) {
+        const friendly = formatRpcError(res.error.code, res.error.message);
+        setGameErrors((prev) => ({ ...prev, [appid]: friendly }));
+        setMessage(friendly);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleRecover = async () => {
     setBusy(true);
     setMessage(null);
@@ -319,6 +359,7 @@ const Content = () => {
             busy={busy}
             gameErrors={gameErrors}
             onRollback={handleRollback}
+            onPurgeBackup={handlePurgeBackup}
             onRecoverAll={handleRecover}
           />
           {overview?.settings && (
