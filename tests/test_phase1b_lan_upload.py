@@ -378,6 +378,68 @@ class LanUploadSecurityTests(unittest.TestCase):
             finally:
                 srv.stop()
 
+    def test_pc_short_url_pin_pairing_and_lockout(self):
+        with tempfile.TemporaryDirectory() as td:
+            srv, _, events = self._make_server(Path(td))
+            info = srv.start("127.0.0.1", ttl_sec=60, single_use=True)
+            try:
+                ip, port = info["ip"], info["port"]
+                pin_display = info["pin"]
+                pin_raw = pin_display.replace(" ", "")
+                token = info["url"].rsplit("/u/", 1)[1]
+                self.assertEqual(info["short_url"], f"http://{ip}:{port}")
+                self.assertEqual(len(pin_raw), 6)
+                self.assertTrue(pin_raw.isdigit())
+
+                # GET / serves pairing page without exposing token or PIN.
+                st, hdrs, body = _raw_http(ip, port, f"GET / HTTP/1.1\r\nHost: {ip}:{port}\r\n\r\n".encode("ascii"))
+                self.assertEqual(st, 200)
+                self.assertIn("script-src 'nonce-", hdrs["content-security-policy"])
+                self.assertNotIn(token.encode("ascii"), body)
+                self.assertNotIn(pin_raw.encode("ascii"), body)
+
+                # Missing Origin & cross-origin POST /pair rejected.
+                p_ok = json.dumps({"pin": pin_display}).encode("utf-8")
+                st_no_org, _, _ = _raw_http(
+                    ip, port,
+                    f"POST /pair HTTP/1.1\r\nHost: {ip}:{port}\r\nContent-Length: {len(p_ok)}\r\n\r\n".encode("ascii") + p_ok,
+                )
+                self.assertEqual(st_no_org, 403)
+                st_xorg, _, _ = _raw_http(
+                    ip, port,
+                    f"POST /pair HTTP/1.1\r\nHost: {ip}:{port}\r\nOrigin: http://evil.test\r\nContent-Length: {len(p_ok)}\r\n\r\n".encode("ascii") + p_ok,
+                )
+                self.assertEqual(st_xorg, 403)
+
+                # Valid PIN (with space formatting) returns redirect to /u/<token>.
+                st_ok, _, body_ok = _raw_http(
+                    ip, port,
+                    (f"POST /pair HTTP/1.1\r\nHost: {ip}:{port}\r\nOrigin: http://{ip}:{port}\r\n"
+                     f"Content-Type: application/json\r\nContent-Length: {len(p_ok)}\r\n\r\n").encode("ascii") + p_ok,
+                )
+                self.assertEqual(st_ok, 200)
+                self.assertEqual(json.loads(body_ok.decode("utf-8"))["redirect"], f"/u/{token}")
+
+                # Logs never leak PIN or token.
+                for ev in events:
+                    self.assertNotIn(pin_raw, ev)
+                    self.assertNotIn(token, ev)
+
+                # 5 wrong PIN guesses immediately shut down the session.
+                wrong_pin = "000000" if pin_raw != "000000" else "111111"
+                p_bad = json.dumps({"pin": wrong_pin}).encode("utf-8")
+                for i in range(5):
+                    st_bad, _, _ = _raw_http(
+                        ip, port,
+                        (f"POST /pair HTTP/1.1\r\nHost: {ip}:{port}\r\nOrigin: http://{ip}:{port}\r\n"
+                         f"Content-Type: application/json\r\nContent-Length: {len(p_bad)}\r\n\r\n").encode("ascii") + p_bad,
+                    )
+                    self.assertEqual(st_bad, 403)
+                self.assertFalse(srv.get_status()["active"])
+                self.assertEqual(srv.get_status()["closed_reason"], "pin_locked_out")
+            finally:
+                srv.stop()
+
 
 if __name__ == "__main__":
     unittest.main()

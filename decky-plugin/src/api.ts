@@ -22,6 +22,8 @@ export interface LanInterface {
 export interface UploadSession {
   session_id: string;
   url: string;
+  short_url: string;
+  pin: string;
   qr_data_uri: string;
   ip: string;
   interface_name: string;

@@ -58,6 +58,8 @@ STREAM_CHUNK_BYTES = 64 * 1024
 
 MAX_INVALID_REQUESTS = 10
 MAX_BAD_UPLOADS = 5
+MAX_PIN_ATTEMPTS = 5
+MAX_PAIR_BODY_BYTES = 128
 SUSPEND_DRIFT_BOOTTIME_SEC = 3.0
 SUSPEND_DRIFT_WALL_SEC = 5.0
 
@@ -71,6 +73,7 @@ _CTRL_RE = re.compile(r"[\x00-\x1f\x7f\\/:*?\"<>|]+")
 _DECIMAL_RE = re.compile(r"^[0-9]{1,12}$")
 _ROUTE_PAGE_RE = re.compile(r"^/u/([A-Za-z0-9_-]{43})$")
 _ROUTE_UPLOAD_RE = re.compile(r"^/u/([A-Za-z0-9_-]{43})/upload$")
+_PIN_DIGITS_RE = re.compile(r"^[0-9]{6}$")
 _DANGEROUS_TRAITS = frozenset({
     "binary_patch_payload",
     "managed_or_runtime_payload",
@@ -94,6 +97,83 @@ def sanitize_display_name(raw: str | None, *, fallback: str) -> str:
     if not cleaned:
         return fallback
     return cleaned[:120]
+
+
+def _format_pin(pin: str) -> str:
+    return f"{pin[:3]} {pin[3:]}"
+
+
+def _build_pair_html(*, nonce: str) -> bytes:
+    """Minimal dark-mode PIN pairing page for direct PC browser access."""
+    html = f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>DeckBabel 配对上传</title>
+<style>
+:root{{color-scheme:dark;}}
+body{{margin:0;padding:32px 16px;font-family:system-ui,-apple-system,sans-serif;background:#17191c;color:#e8eaed;}}
+.card{{max-width:380px;margin:0 auto;padding:24px;border:1px solid #30343b;border-radius:12px;background:#202328;}}
+h1{{margin:0 0 8px;font-size:20px;}}
+p.note{{margin:0 0 18px;font-size:13px;color:#9aa0a6;line-height:1.5;}}
+input{{width:100%;box-sizing:border-box;padding:12px;font-size:24px;letter-spacing:6px;text-align:center;font-family:ui-monospace,monospace;border:1px solid #4a505a;border-radius:8px;background:#17191c;color:#e8eaed;}}
+button{{margin-top:14px;width:100%;padding:12px;border:0;border-radius:8px;background:#3186ff;color:#fff;font-size:15px;font-weight:600;cursor:pointer;}}
+button:disabled{{opacity:.5;cursor:not-allowed;}}
+#status{{margin-top:12px;font-size:13px;color:#f28b82;min-height:18px;}}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>DeckBabel 电脑直传配对</h1>
+  <p class="note">请输入 Steam Deck 上显示的 6 位一次性配对码（输错 5 次会自动关闭本次上传会话）。</p>
+  <input id="pin" type="text" inputmode="numeric" maxlength="7" placeholder="000 000" autocomplete="off" autofocus>
+  <button id="goBtn" type="button">进入上传页</button>
+  <div id="status"></div>
+</div>
+<script nonce="{nonce}">
+(function(){{
+  const pinEl = document.getElementById("pin");
+  const btn = document.getElementById("goBtn");
+  const statusEl = document.getElementById("status");
+  async function submit(){{
+    const digits = (pinEl.value || "").replace(/[\\s-]+/g, "");
+    if(!/^[0-9]{{6}}$/.test(digits)){{
+      statusEl.textContent = "请输入 6 位数字配对码。";
+      return;
+    }}
+    btn.disabled = true;
+    statusEl.textContent = "";
+    try {{
+      const res = await fetch("/pair", {{
+        method: "POST",
+        headers: {{"Content-Type": "application/json"}},
+        body: JSON.stringify({{pin: digits}}),
+      }});
+      const data = await res.json().catch(function(){{ return {{}}; }});
+      if(res.ok && data.ok && data.redirect){{
+        window.location.assign(data.redirect);
+        return;
+      }}
+      statusEl.textContent = (data.error && data.error.message) ? data.error.message : ("配对失败 (HTTP " + res.status + ")");
+    }} catch(_e) {{
+      statusEl.textContent = "连接已断开或会话已关闭。";
+    }} finally {{
+      btn.disabled = false;
+    }}
+  }}
+  btn.addEventListener("click", submit);
+  pinEl.addEventListener("keydown", function(ev){{
+    if(ev.key === "Enter") submit();
+  }});
+}})();
+</script>
+</body>
+</html>
+"""
+    return html.encode("utf-8")
 
 
 def _build_uploader_html(token: str, *, nonce: str, expect_manifest: bool, max_patch_mb: int) -> bytes:
@@ -336,10 +416,12 @@ class UploadSessionState:
     last_mono: float
     last_boottime: float | None
     _token: str = field(repr=False)
+    _pin: str = field(repr=False)
     active: bool = True
     closed_reason: str | None = None
     invalid_count: int = 0
     bad_upload_count: int = 0
+    pin_fail_count: int = 0
     patch_received: bool = False
     manifest_received: bool = False
     active_upload: bool = False
@@ -426,6 +508,7 @@ class LanUploadServer:
         self.cleanup_stale_tmp()
 
         token = secrets.token_urlsafe(32)
+        pin = f"{secrets.randbelow(1_000_000):06d}"
         session_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "_" + secrets.token_hex(4)
 
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -458,6 +541,7 @@ class LanUploadServer:
             last_mono=now_mono,
             last_boottime=now_boot,
             _token=token,
+            _pin=pin,
         )
         cancel_ev = threading.Event()
         with self._lock:
@@ -474,12 +558,15 @@ class LanUploadServer:
         accept_t.start()
         watch_t.start()
 
-        # Intentionally never log token or full URL.
+        # Intentionally never log token, PIN, or full URL.
         self._on_event(f"LAN upload session started: id={session_id} iface={iface.name} ttl={ttl_sec}s single_use={single_use}")
         url = f"http://{iface.ip}:{port}/u/{token}"
+        short_url = f"http://{iface.ip}:{port}"
         return {
             "session_id": session_id,
             "url": url,
+            "short_url": short_url,
+            "pin": _format_pin(pin),
             "qr_data_uri": render_qr_data_uri(url),
             "ip": iface.ip,
             "interface_name": iface.name,
@@ -713,6 +800,14 @@ class LanUploadServer:
                 return state.bad_upload_count >= MAX_BAD_UPLOADS
         return False
 
+    def _record_pin_failure(self, state: UploadSessionState) -> tuple[bool, int]:
+        with self._lock:
+            if self._session is state and state.active:
+                state.pin_fail_count += 1
+                remaining = max(0, MAX_PIN_ATTEMPTS - state.pin_fail_count)
+                return state.pin_fail_count >= MAX_PIN_ATTEMPTS, remaining
+        return False, 0
+
     def _verify_host_and_origin(self, headers: list[tuple[str, str]], method: str) -> tuple[bool, int, str]:
         with self._lock:
             expected_host = self._bound_host_port
@@ -722,9 +817,9 @@ class LanUploadServer:
         if len(hosts) != 1 or hosts[0].casefold() != expected_host.casefold():
             return False, 404, "Not Found"
 
-        # Require Origin strictly matching http://{ip}:{port} on PUT (DSH P0-2).
+        # Require Origin strictly matching http://{ip}:{port} on PUT and POST.
         origins = [v for k, v in headers if k == "origin"]
-        if method == "PUT":
+        if method in {"PUT", "POST"}:
             if len(origins) != 1 or origins[0].casefold() != expected_origin.casefold():
                 return False, 403, "Forbidden"
         elif origins:
@@ -732,7 +827,7 @@ class LanUploadServer:
                 return False, 403, "Forbidden"
         sec_fetch = [v for k, v in headers if k == "sec-fetch-site"]
         if sec_fetch:
-            if method == "PUT" and (len(sec_fetch) != 1 or sec_fetch[0].casefold() != "same-origin"):
+            if method in {"PUT", "POST"} and (len(sec_fetch) != 1 or sec_fetch[0].casefold() != "same-origin"):
                 return False, 403, "Forbidden"
         return True, 200, "OK"
 
@@ -789,6 +884,31 @@ class LanUploadServer:
                 self._send_response(conn, 404, "Not Found", body=b"")
                 return
 
+            # Short-URL PC pairing landing page (GET /) & PIN exchange (POST /pair).
+            if method == "GET" and path == "/":
+                nonce = secrets.token_urlsafe(16)
+                html = _build_pair_html(nonce=nonce)
+                self._send_response(
+                    conn,
+                    200,
+                    "OK",
+                    body=html,
+                    content_type="text/html; charset=utf-8",
+                    extra_headers={
+                        "Content-Security-Policy": (
+                            f"default-src 'none'; script-src 'nonce-{nonce}'; "
+                            "style-src 'unsafe-inline'; img-src data:; connect-src 'self'; "
+                            "form-action 'none'; object-src 'none'; worker-src 'none'; "
+                            "manifest-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+                        ),
+                    },
+                )
+                return
+
+            if method == "POST" and path == "/pair":
+                self._handle_pair_post(conn, state, headers, leftover)
+                return
+
             # Exact regex route match + constant-time token compare (DSH P0-2).
             m_page = _ROUTE_PAGE_RE.match(path) if method == "GET" else None
             m_upload = _ROUTE_UPLOAD_RE.match(path) if method == "PUT" else None
@@ -843,6 +963,65 @@ class LanUploadServer:
             except OSError:
                 pass
             self._conn_sem.release()
+
+    def _handle_pair_post(
+        self,
+        conn: socket.socket,
+        state: UploadSessionState,
+        headers: list[tuple[str, str]],
+        leftover: bytes,
+    ) -> None:
+        if any(k == "transfer-encoding" for k, _ in headers):
+            self._send_json_error(conn, 411, "Length Required", "TRANSFER_ENCODING_REJECTED", "chunked encoding is not allowed")
+            return
+        cls = [v for k, v in headers if k == "content-length"]
+        if len(cls) != 1 or not _DECIMAL_RE.match(cls[0]):
+            self._send_json_error(conn, 411, "Length Required", "INVALID_CONTENT_LENGTH", "a single decimal Content-Length header is required")
+            return
+        cl = int(cls[0])
+        if cl <= 0 or cl > MAX_PAIR_BODY_BYTES:
+            self._send_json_error(conn, 413 if cl > MAX_PAIR_BODY_BYTES else 400, "Error", "INVALID_BODY_SIZE", "invalid pairing body size")
+            return
+        buf = bytearray(leftover)
+        while len(buf) < cl:
+            try:
+                conn.settimeout(5.0)
+                chunk = conn.recv(min(128, cl - len(buf)))
+            except OSError:
+                self._send_json_error(conn, 400, "Bad Request", "INCOMPLETE_BODY", "incomplete pairing request")
+                return
+            if not chunk:
+                self._send_json_error(conn, 400, "Bad Request", "INCOMPLETE_BODY", "incomplete pairing request")
+                return
+            buf.extend(chunk)
+        try:
+            obj = json.loads(bytes(buf[:cl]).decode("utf-8"))
+            raw_pin = obj.get("pin", "") if isinstance(obj, dict) else ""
+            if not isinstance(raw_pin, str):
+                raise ValueError("pin must be string")
+            digits = re.sub(r"[\s-]+", "", raw_pin)
+            if not _PIN_DIGITS_RE.match(digits):
+                raise ValueError("pin must be 6 digits")
+        except (UnicodeDecodeError, ValueError):
+            trip, rem = self._record_pin_failure(state)
+            self._send_json_error(conn, 400, "Bad Request", "INVALID_PIN", f"配对码格式错误或无效（剩余 {rem} 次）")
+            if trip:
+                self.stop(reason="pin_locked_out", abort_active=True)
+            return
+
+        if not hmac.compare_digest(digits, state._pin):
+            trip, rem = self._record_pin_failure(state)
+            msg = "配对码错误次数过多，会话已关闭" if trip else f"配对码不正确（剩余 {rem} 次）"
+            self._send_json_error(conn, 403, "Forbidden", "PIN_MISMATCH", msg)
+            if trip:
+                self.stop(reason="pin_locked_out", abort_active=True)
+            return
+
+        body = json.dumps(
+            {"ok": True, "redirect": f"/u/{state._token}"},
+            ensure_ascii=False,
+        ).encode("utf-8")
+        self._send_response(conn, 200, "OK", body=body, content_type="application/json; charset=utf-8")
 
     def _handle_put_upload(
         self,

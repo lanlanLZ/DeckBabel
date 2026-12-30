@@ -163,7 +163,35 @@ export const UploadPanel = ({ onUploaded, onError }: Props) => {
                   style={{ width: "184px", height: "184px", borderRadius: "6px", background: "#fff" }}
                 />
                 <div style={{ fontSize: "11px", color: "#cfd3d7", wordBreak: "break-all", textAlign: "center" }}>
-                  {session.ip}:{session.port} · 剩余 {status.remaining_sec ?? 0}s
+                  手机扫码 · 剩余 {status.remaining_sec ?? 0}s
+                </div>
+                <div
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    padding: "8px 10px",
+                    borderRadius: "6px",
+                    background: "rgba(255,255,255,0.06)",
+                    textAlign: "center",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <div style={{ fontSize: "11px", color: "#9aa0a6" }}>电脑浏览器直传</div>
+                  <div style={{ fontSize: "12px", color: "#e8eaed", wordBreak: "break-all" }}>
+                    {session.short_url}
+                  </div>
+                  <div
+                    style={{
+                      marginTop: "2px",
+                      fontSize: "18px",
+                      fontWeight: 700,
+                      letterSpacing: "3px",
+                      fontFamily: "monospace",
+                      color: "#8ab4f8",
+                    }}
+                  >
+                    {session.pin}
+                  </div>
                 </div>
               </div>
             </PanelSectionRow>
