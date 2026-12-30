@@ -54,6 +54,7 @@ export const GamesPanel = ({ games, pendingCount, busy, onRollback, onRecoverAll
                 <div style={{ fontSize: "11px", color: meta.color }}>
                   AppID {g.appid} · {meta.label}
                   {g.patch_version ? ` · v${g.patch_version}` : ""}
+                  {(g.layer_count ?? 0) > 1 ? ` · 共 ${g.layer_count} 层` : ""}
                   {g.modified_targets && g.modified_targets.length > 0
                     ? `（改动 ${g.modified_targets.length} 项）`
                     : ""}
@@ -67,7 +68,7 @@ export const GamesPanel = ({ games, pendingCount, busy, onRollback, onRecoverAll
                       setPurgeBackup(false);
                     }}
                   >
-                    回滚原版
+                    {(g.layer_count ?? 0) > 1 ? "回滚顶层补丁" : "回滚原版"}
                   </ButtonItem>
                 )}
                 {confirming && (
@@ -82,7 +83,9 @@ export const GamesPanel = ({ games, pendingCount, busy, onRollback, onRecoverAll
                     }}
                   >
                     <div style={{ fontSize: "12px", color: "#fdd663" }}>
-                      确认将「{g.name}」恢复为原版文件？
+                      {(g.layer_count ?? 0) > 1
+                        ? `确认先回滚顶层「${g.patch_id ?? ""}」？（底层汉化将保持不变）`
+                        : `确认将「${g.name}」恢复为原版文件？`}
                     </div>
                     <ToggleField
                       label="回滚校验通过后删除原版备份"

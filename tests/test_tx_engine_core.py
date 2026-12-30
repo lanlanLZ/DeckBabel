@@ -269,6 +269,94 @@ class TransactionCoreTests(unittest.TestCase):
             fx.engine.rollback(APPID)
         self.assertEqual(cm.exception.code, "ROLLBACK_CONFLICT")
 
+    def test_stackable_patch_layers_lifo_and_conflict_checks(self):
+        sb = Sandbox(self)
+        sb.write_game("game/base.rpyc", b"orig base")
+        sb.write_game("game/fix.rpyc", b"orig fix")
+        m_main_dict = base_manifest(
+            [
+                action_add("payload/cn.ttf", "game/fonts/cn.ttf", b"font bytes"),
+                action_replace("payload/base.rpyc", "game/base.rpyc", b"orig base", b"zh base"),
+            ],
+            appid=334850,
+            id="sd-l10n.sim-main.v1",
+            preconditions=[{"type": "dir_exists", "path": "game"}],
+        )
+        m_fix_dict = base_manifest(
+            [
+                action_replace("payload/fix.rpyc", "game/fix.rpyc", b"orig fix", b"fixed rpyc"),
+                action_add("payload/zz_fix.rpy", "game/zz_fix.rpy", b"fix script"),
+            ],
+            appid=334850,
+            id="sd-l10n.sim-fixpack.v1",
+            preconditions=[{"type": "file_exists", "path": "game/fonts/cn.ttf"}],
+        )
+        m_conflict_dict = base_manifest(
+            [action_replace("payload/base.rpyc", "game/base.rpyc", b"zh base", b"conflicting")],
+            appid=334850,
+            id="sd-l10n.sim-conflict.v1",
+            preconditions=[{"type": "dir_exists", "path": "game"}],
+        )
+        z_main = sb.make_zip({"payload/cn.ttf": b"font bytes", "payload/base.rpyc": b"zh base"}, add_manifest=m_main_dict)
+        z_fix = sb.make_zip({"payload/fix.rpyc": b"fixed rpyc", "payload/zz_fix.rpy": b"fix script"}, add_manifest=m_fix_dict)
+        z_conflict = sb.make_zip({"payload/base.rpyc": b"conflicting"}, add_manifest=m_conflict_dict)
+        with ArchiveReader(z_main) as r:
+            m_main, _ = load_recipe_for_archive(r)
+        with ArchiveReader(z_fix) as r:
+            m_fix, _ = load_recipe_for_archive(r)
+        with ArchiveReader(z_conflict) as r:
+            m_conflict, _ = load_recipe_for_archive(r)
+
+        engine = TransactionEngine(StateStore(sb.state))
+        # FixPack alone must fail precondition (missing main pack font).
+        with self.assertRaises(CoreError) as cm_pre:
+            engine.apply(m_fix, z_fix, sb.game, sb.backups, allow_stack=True)
+        self.assertEqual(cm_pre.exception.code, "PRECONDITION_FAILED")
+
+        # Install main pack first.
+        res_main = engine.apply(m_main, z_main, sb.game, sb.backups, allow_stack=True)
+        self.assertEqual(res_main["status"], "installed")
+        self.assertEqual(engine.status(334850)["layer_count"], 1)
+
+        # Default apply without allow_stack still fails closed.
+        with self.assertRaises(TransactionError) as cm_nostack:
+            engine.apply(m_fix, z_fix, sb.game, sb.backups)
+        self.assertEqual(cm_nostack.exception.code, "ALREADY_MANAGED")
+
+        # Overlapping target fails closed with LAYER_CONFLICT.
+        with self.assertRaises(TransactionError) as cm_ov:
+            engine.apply(m_conflict, z_conflict, sb.game, sb.backups, allow_stack=True)
+        self.assertEqual(cm_ov.exception.code, "LAYER_CONFLICT")
+
+        # Stack FixPack cleanly on top of main pack.
+        res_fix = engine.apply(m_fix, z_fix, sb.game, sb.backups, allow_stack=True)
+        self.assertEqual(res_fix["status"], "installed")
+        st2 = engine.status(334850)
+        self.assertEqual(st2["status"], "installed")
+        self.assertEqual(st2["layer_count"], 2)
+        self.assertEqual([l["patch_id"] for l in st2["layers"]], ["sd-l10n.sim-main.v1", "sd-l10n.sim-fixpack.v1"])
+
+        # Duplicate layer id rejected.
+        with self.assertRaises(TransactionError) as cm_dup:
+            engine.apply(m_fix, z_fix, sb.game, sb.backups, allow_stack=True)
+        self.assertEqual(cm_dup.exception.code, "ALREADY_MANAGED")
+
+        # First rollback pops FixPack only; main pack stays installed!
+        rb1 = engine.rollback(334850, purge_backup=True)
+        self.assertEqual(rb1["status"], "installed")
+        self.assertEqual((sb.game / "game" / "fix.rpyc").read_bytes(), b"orig fix")
+        self.assertFalse((sb.game / "game" / "zz_fix.rpy").exists())
+        self.assertTrue((sb.game / "game" / "fonts" / "cn.ttf").is_file())
+        self.assertEqual((sb.game / "game" / "base.rpyc").read_bytes(), b"zh base")
+        self.assertEqual(engine.status(334850)["layer_count"], 1)
+
+        # Second rollback removes main pack and returns to original clean state.
+        rb2 = engine.rollback(334850, purge_backup=True)
+        self.assertEqual(rb2["status"], "rolled_back")
+        self.assertFalse((sb.game / "game" / "fonts" / "cn.ttf").exists())
+        self.assertEqual((sb.game / "game" / "base.rpyc").read_bytes(), b"orig base")
+        self.assertEqual(engine.status(334850)["layer_count"], 0)
+
 
 class CrashRecoveryTests(unittest.TestCase):
     APPLY_EVENTS = [

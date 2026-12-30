@@ -23,6 +23,10 @@
     {
       "type": "file_exists",
       "path": "Scheherazade.exe"
+    },
+    {
+      "type": "file_exists",
+      "path": "game/fonts/cn.ttf"
     }
   ],
   "actions": [
@@ -70,5 +74,5 @@
       "cache_of_source": true
     }
   ],
-  "notes": "真实包只读盘点：替换 3 个原版 rpyc（expected_original_sha256 来自包内 original/game，与 SHA256SUMS.txt 一致）；新增 zz_fix.rpy、zz_display.rpy；清理对应旧缓存 .rpyc。与汉化主包独立，不合并安装。"
+  "notes": "真实包只读盘点：替换 3 个原版 rpyc（expected_original_sha256 来自包内 original/game，与 SHA256SUMS.txt 一致）；新增 zz_fix.rpy、zz_display.rpy；清理对应旧缓存 .rpyc。本包不含中文字体，前置条件要求已安装汉化主包（game/fonts/cn.ttf），支持通过 --stack / Decky 插件叠装在主包之上并逐层回滚。"
 }

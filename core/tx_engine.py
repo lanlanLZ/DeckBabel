@@ -447,6 +447,7 @@ class TransactionEngine:
         *,
         buildid: str | None = None,
         allow_unknown_original: bool = False,
+        allow_stack: bool = False,
     ) -> dict:
         pending = self.store.pending_for_app(manifest.appid)
         if pending:
@@ -455,11 +456,40 @@ class TransactionEngine:
                 code="NEEDS_RECOVERY",
             )
         existing = self.store.load_state(manifest.appid)
+        stacked_below: list[dict] = []
         if existing is not None and existing.get("status") != "rolled_back":
-            raise TransactionError(
-                f"AppID {manifest.appid} already has state {existing.get('status')!r}; only one managed patch is allowed (rollback first)",
-                code="ALREADY_MANAGED",
-            )
+            if not allow_stack:
+                raise TransactionError(
+                    f"AppID {manifest.appid} already has state {existing.get('status')!r}; only one managed patch is allowed (rollback first)",
+                    code="ALREADY_MANAGED",
+                )
+            if existing.get("status") not in {"installed", "outdated_game_build"}:
+                raise TransactionError(
+                    f"AppID {manifest.appid} has state {existing.get('status')!r}; cannot stack another patch until resolved",
+                    code="INVALID_STATE",
+                )
+            # Build LIFO snapshot stack of active layers below the new patch.
+            prior_below = list(existing.get("stacked_below") or [])
+            base_snapshot = {k: v for k, v in existing.items() if k != "stacked_below"}
+            active_layers = prior_below + [base_snapshot]
+            if any(layer.get("patch_id") == manifest.id for layer in active_layers):
+                raise TransactionError(
+                    f"patch {manifest.id} is already installed in AppID {manifest.appid} layer stack",
+                    code="ALREADY_MANAGED",
+                )
+            owned_targets = {
+                str(a.get("target", "")).casefold()
+                for layer in active_layers
+                for a in (layer.get("actions") or [])
+            }
+            new_targets = {a.target.casefold() for a in manifest.actions}
+            overlap = sorted(owned_targets & new_targets)
+            if overlap:
+                raise TransactionError(
+                    f"cannot stack {manifest.id}: target conflict with existing layer(s): {', '.join(overlap[:5])}",
+                    code="LAYER_CONFLICT",
+                )
+            stacked_below = active_layers
         plan = self.build_plan(
             manifest, archive_path, game_dir, buildid=buildid, allow_unknown_original=allow_unknown_original
         )
@@ -481,6 +511,7 @@ class TransactionEngine:
             "backup_root": str(backup_root_path),
             "backup_tx_dir": str(backup_tx_dir),
             "actions": plan["actions"],
+            "stacked_below": stacked_below,
         }
         self.store.append(tx_id, {"event": "TX_BEGIN", **spec})
         self._tick("after_TX_BEGIN")
@@ -514,6 +545,7 @@ class TransactionEngine:
             "backup_tx_dir": str(backup_tx_dir),
             "actions": plan["actions"],
             "journal_file": f"{tx_id}.jsonl",
+            "stacked_below": stacked_below,
         }
         self.store.save_state(manifest.appid, state)
         self._tick("after_state_installing")
@@ -746,29 +778,44 @@ class TransactionEngine:
             self._verify_targets(root, actions, stage="original")
             existing = self.store.load_state(appid)
             if update_state:
-                state = dict(existing) if existing is not None else {
-                    "schema_version": 1,
-                    "appid": appid,
-                    "patch_id": spec.get("patch", {}).get("id"),
-                    "patch_name": spec.get("patch", {}).get("name"),
-                    "patch_version": spec.get("patch", {}).get("version"),
-                    "manifest_sha256": spec.get("manifest_sha256"),
-                    "game_dir": str(root),
-                    "backup_tx_dir": spec.get("backup_tx_dir"),
-                    "actions": actions,
-                }
-                state.update({
-                    "status": "rolled_back",
-                    "rolled_back_at": _utc_now(),
-                    "last_journal": f"{tx_id}.jsonl",
-                })
-                if existing is not None:
-                    state["rolled_back_tx_id"] = tx_id
+                prior_stack = list(spec.get("stacked_below") or [])
+                if prior_stack:
+                    # Pop top layer and promote previous active layer cleanly.
+                    promoted = dict(prior_stack[-1])
+                    promoted["stacked_below"] = prior_stack[:-1]
+                    promoted["last_journal"] = f"{tx_id}.jsonl"
+                    promoted["last_popped_patch_id"] = spec.get("patch", {}).get("id")
+                    promoted["last_popped_at"] = _utc_now()
+                    state = promoted
+                    final_status = str(promoted.get("status") or "installed")
+                else:
+                    state = dict(existing) if existing is not None else {
+                        "schema_version": 1,
+                        "appid": appid,
+                        "patch_id": spec.get("patch", {}).get("id"),
+                        "patch_name": spec.get("patch", {}).get("name"),
+                        "patch_version": spec.get("patch", {}).get("version"),
+                        "manifest_sha256": spec.get("manifest_sha256"),
+                        "game_dir": str(root),
+                        "backup_tx_dir": spec.get("backup_tx_dir"),
+                        "actions": actions,
+                    }
+                    state.update({
+                        "status": "rolled_back",
+                        "rolled_back_at": _utc_now(),
+                        "last_journal": f"{tx_id}.jsonl",
+                        "stacked_below": [],
+                    })
+                    if existing is not None:
+                        state["rolled_back_tx_id"] = tx_id
+                    final_status = "rolled_back"
                 self.store.save_state(appid, state)
                 self._tick("rollback_after_state_write")
+            else:
+                final_status = "rolled_back"
             self.store.append(tx_id, {"event": "ROLLBACK_DONE", "rolled_back_at": _utc_now()})
             self._tick("rollback_after_ROLLBACK_DONE")
-            return {"ok": True, "status": "rolled_back", "appid": appid, "tx_id": tx_id}
+            return {"ok": True, "status": final_status, "appid": appid, "tx_id": tx_id}
         except BaseException as exc:
             # Do not swallow simulated crashes used by tests; they bypass failure bookkeeping intentionally.
             if not isinstance(exc, Exception):
@@ -834,6 +881,7 @@ class TransactionEngine:
             "backup_tx_dir": state["backup_tx_dir"],
             "actions": state["actions"],
             "original_buildid": state.get("original_buildid"),
+            "stacked_below": list(state.get("stacked_below") or []),
         }
         self.store.append(rb_tx_id, {"event": "ROLLBACK_BEGIN", **spec})
         self._tick("rollback_after_ROLLBACK_BEGIN")
@@ -860,8 +908,9 @@ class TransactionEngine:
                         break
             st = self.store.load_state(appid)
             if st is not None:
-                st["backup_purged"] = True
-                self.store.save_state(appid, st)
+                if not state.get("stacked_below"):
+                    st["backup_purged"] = True
+                    self.store.save_state(appid, st)
             result["backup_purged"] = True
         return result
 
@@ -926,9 +975,11 @@ class TransactionEngine:
             return {"appid": appid, "status": "not_installed"}
         status = state.get("status")
         modified = []
+        prior_layers = list(state.get("stacked_below") or [])
         if status in {"installed", "outdated_game_build", "modified_externally"}:
             root = Path(state["game_dir"])
-            for a in state.get("actions", []):
+            all_layers_actions = [a for lyr in prior_layers for a in (lyr.get("actions") or [])] + list(state.get("actions", []))
+            for a in all_layers_actions:
                 try:
                     g = guard_path(root, a["target"], allow_missing_parents=True)
                 except PathSecurityError:
@@ -946,6 +997,22 @@ class TransactionEngine:
                 status = "modified_externally"
             elif current_buildid is not None and state.get("original_buildid") and str(current_buildid) != str(state.get("original_buildid")):
                 status = "outdated_game_build"
+        layer_summaries = [
+            {
+                "patch_id": lyr.get("patch_id"),
+                "patch_name": lyr.get("patch_name"),
+                "patch_version": lyr.get("patch_version"),
+                "tx_id": lyr.get("tx_id"),
+            }
+            for lyr in prior_layers
+        ]
+        if state.get("patch_id"):
+            layer_summaries.append({
+                "patch_id": state.get("patch_id"),
+                "patch_name": state.get("patch_name"),
+                "patch_version": state.get("patch_version"),
+                "tx_id": state.get("tx_id"),
+            })
         return {
             "appid": appid,
             "status": status,
@@ -957,6 +1024,8 @@ class TransactionEngine:
             "backup_tx_dir": state.get("backup_tx_dir"),
             "modified_targets": modified,
             "rolled_back_at": state.get("rolled_back_at"),
+            "layer_count": len(layer_summaries) if status != "rolled_back" else 0,
+            "layers": layer_summaries if status != "rolled_back" else [],
             "state": state,
         }
 

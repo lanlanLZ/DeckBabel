@@ -118,11 +118,19 @@ export interface ApplyPlan {
   recipe_source: string;
   backup_root: string;
   game_running_check: "running" | "not_running" | "unavailable";
+  stack_on_patch?: string | null;
   actions: PlanAction[];
   warnings: string[];
   space: { target_bytes: number; backup_bytes: number };
   confirm_token: string;
   confirm_expires_in_sec: number;
+}
+
+export interface GameLayerSummary {
+  patch_id: string;
+  patch_name: string;
+  patch_version: string;
+  tx_id: string;
 }
 
 export interface GameEntry {
@@ -135,6 +143,8 @@ export interface GameEntry {
   original_buildid?: string;
   current_buildid?: string | null;
   modified_targets?: string[];
+  layer_count?: number;
+  layers?: GameLayerSummary[];
   recipe_available?: RecipeSummary;
 }
 

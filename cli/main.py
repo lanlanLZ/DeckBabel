@@ -65,6 +65,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("apply", help="在确认后事务性应用 A 类补丁")
     _add_game_options(p)
     _add_common_options(p)
+    p.add_argument("--stack", action="store_true", help="allow stacking a non-overlapping patch layer (e.g. FixPack on top of main pack)")
     p.add_argument("--yes", action="store_true", help="confirm apply non-interactively")
 
     p = sub.add_parser("status", help="显示安装状态、外部改动/更新检测或未完成事务")
@@ -236,6 +237,7 @@ def _cmd_apply(args) -> int:
         result = engine.apply(
             manifest, args.archive, game_dir, backup_root, buildid=buildid,
             allow_unknown_original=args.allow_unknown_original,
+            allow_stack=bool(getattr(args, "stack", False)),
         )
         if args.json:
             _print_json(result)

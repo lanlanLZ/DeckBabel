@@ -795,6 +795,35 @@ class DeckBabelService:
 
         engine = TransactionEngine(StateStore(self.state_dir))
         plan = engine.dry_run(manifest, archive_path, game.game_dir, buildid=game.buildid or None)
+        # Check whether this patch would stack on top of an already-installed layer.
+        existing = StateStore(self.state_dir).load_state(manifest.appid)
+        stack_parent_name: str | None = None
+        if existing is not None and existing.get("status") != "rolled_back":
+            if existing.get("status") not in {"installed", "outdated_game_build"}:
+                raise TransactionError(
+                    f"AppID {manifest.appid} has state {existing.get('status')!r}; resolve it before stacking another patch",
+                    code="INVALID_STATE",
+                )
+            prior_layers = list(existing.get("stacked_below") or []) + [
+                {k: v for k, v in existing.items() if k != "stacked_below"}
+            ]
+            if any(lyr.get("patch_id") == manifest.id for lyr in prior_layers):
+                raise TransactionError(
+                    f"patch {manifest.id} is already installed for AppID {manifest.appid}",
+                    code="ALREADY_MANAGED",
+                )
+            owned = {
+                str(a.get("target", "")).casefold()
+                for lyr in prior_layers
+                for a in (lyr.get("actions") or [])
+            }
+            overlap = sorted(owned & {str(a.get("target", "")).casefold() for a in plan.get("actions", [])})
+            if overlap:
+                raise TransactionError(
+                    f"target conflict with existing patch layer(s): {', '.join(overlap[:5])}",
+                    code="LAYER_CONFLICT",
+                )
+            stack_parent_name = str(existing.get("patch_name") or existing.get("patch_id") or "")
         digest = _plan_digest(plan, backup_mode=backup_mode, allow_unknown_original=False)
 
         confirm_token = secrets.token_urlsafe(32)
@@ -825,6 +854,7 @@ class DeckBabelService:
         plan["backup_root"] = str(backup_root)
         plan["game_name"] = game.name
         plan["game_running_check"] = running_state
+        plan["stack_on_patch"] = stack_parent_name
         plan["confirm_token"] = confirm_token
         plan["confirm_expires_in_sec"] = int(CONFIRM_TOKEN_TTL_SEC)
         return plan
@@ -866,7 +896,14 @@ class DeckBabelService:
                 raise PlanError("planned actions changed since preview; please preview again", code="PREVIEW_MISMATCH")
 
             backup_root = Path(rec.backup_root)
-            result = engine.apply(manifest, archive_path, game.game_dir, backup_root, buildid=game.buildid or None)
+            result = engine.apply(
+                manifest,
+                archive_path,
+                game.game_dir,
+                backup_root,
+                buildid=game.buildid or None,
+                allow_stack=True,
+            )
             result["game_running_check"] = running_state
             return result
         finally:

@@ -365,6 +365,9 @@ class RealArchiveOptionalTests(unittest.TestCase):
         manifest = load_manifest(recipe)
         (game / "game").mkdir()
         (game / "Scheherazade.exe").write_bytes(b"stub executable: never run")
+        # FixPack requires main Chinese pack font to be installed first (prevents missing-glyph boxes).
+        (game / "game" / "fonts").mkdir()
+        (game / "game" / "fonts" / "cn.ttf").write_bytes(b"stub font: precondition check")
         common = self._installed_common()
         if common is not None:
             real_root = common / "Scheherazade"

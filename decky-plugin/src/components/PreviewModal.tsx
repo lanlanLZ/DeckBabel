@@ -20,6 +20,11 @@ export const PreviewModal = ({ plan, busy, onConfirm, onCancel }: Props) => {
         <div style={{ fontSize: "12px", lineHeight: 1.5, wordBreak: "break-all" }}>
           <div><strong>游戏：</strong>{plan.game_name} ({plan.appid})</div>
           <div><strong>配方：</strong>{plan.patch.id} v{plan.patch.version} ({plan.recipe_source})</div>
+          {plan.stack_on_patch && (
+            <div style={{ color: "#8ab4f8" }}>
+              <strong>叠装模式：</strong>将叠加在「{plan.stack_on_patch}」之上（回滚时会先退顶层）
+            </div>
+          )}
           <div><strong>动作：</strong>{Object.entries(counts).map(([k, v]) => `${k}×${v}`).join(" / ")}</div>
           <div><strong>写入：</strong>{(plan.space.target_bytes / (1024 * 1024)).toFixed(1)} MiB · <strong>备份：</strong>{(plan.space.backup_bytes / (1024 * 1024)).toFixed(1)} MiB</div>
           <div><strong>备份目录：</strong>{plan.backup_root}</div>
