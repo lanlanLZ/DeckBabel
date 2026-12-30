@@ -27,7 +27,8 @@
 3. **A Story About My Uncle / ASAMU（`278360`）**：电脑 6 位配对码直传 `ASAMU_简体中文完整汉化_v1.3.1.zip`（约 62.9 MiB，11 项覆写）→ 预览 → 确认安装（`14:08:20Z`–`14:08:22Z`，约 2 秒）→ 进游戏中文正常 → 勾选「删除原版备份」回滚（`14:09:57Z`，`backup_purged: true`，备份目录与空父目录已清空）。
 4. **Tales of Maana: Lucy（`2461990`）**：`~/Downloads` 一键导入 `TalesOfMaana-Lucy_CN_TextFix_v1.2.zip`（约 1.8 MiB，`0.7-beta` 前置 + 57 覆写 + 2 字体 + `zz_cn_font.rpy` + 58 `.rpyc` 缓存再生）→ 预览 → 确认安装（`14:13:09Z`）→ 进游戏中文正常 → 勾选「删除原版备份」回滚（`14:14:11Z`，`backup_purged: true`，备份目录与空父目录已清空）。
 
-## 后续可选方向（Release / Phase 2）
+## 后续路线（暂不发半成品 Release）
 
-- **GitHub Release 发布包**：将已验收的 `DeckBabel-decky-plugin.zip` 挂到 GitHub Release，方便普通玩家通过 Decky 开发者模式「从 URL / ZIP 安装」零 SSH 体验；
-- **Phase 2**：纯 Python 移植 B 类专用二进制差分补丁（`35MM` / `AfterHours`）。
+- **Phase 2**：纯 Python 移植 B 类专用二进制差分补丁（`35MM` / `AfterHours`）；
+- **Phase 3**：评估更高风险 C 类运行时适配与签名配方源；
+- **GitHub Release 发布计划**：待 Phase 2 与 Phase 3 全部完成后，再统一发布完整版 `DeckBabel-decky-plugin.zip`。

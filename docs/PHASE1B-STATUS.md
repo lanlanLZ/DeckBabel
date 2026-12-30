@@ -53,4 +53,4 @@
   - `Scheherazade`（`334850`）：FixPack 缺字体防呆拦截 → 主包 → 叠装 FixPack → 两次逐层回滚干净；
   - `ASAMU`（`278360`）：电脑 6 位配对码直传（约 62.9 MiB，11 项覆写）→ 安装 → 中文正常 → 勾选删除备份回滚（`backup_purged: true`，目录与空父目录清空）；
   - `Tales of Maana: Lucy`（`2461990`）：`~/Downloads` 一键导入 → 安装 → 中文正常 → 勾选删除备份回滚（`backup_purged: true`，目录与空父目录清空）；
-- [ ] 后续可选：发布 GitHub Release（让普通玩家通过 Decky 开发者模式零 SSH 安装）、进入 Phase 2（B 类二进制补丁纯 Python 移植）。
+- [ ] 后续路线：推进 **Phase 2**（B 类二进制差分补丁纯 Python 移植：`35MM` / `AfterHours`）→ **Phase 3**（C 类适配与签名配方源评估）；**正式 GitHub Release 留待 Phase 2 与 Phase 3 完成后统一发布完整版（当前不发半成品 Release）。**

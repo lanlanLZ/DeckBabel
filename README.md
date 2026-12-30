@@ -34,7 +34,7 @@ DeckBabel 把 PC 端依赖 `.bat`、`.ps1` 或 `.exe` 的纯数据汉化补丁�
 - **双路免切桌面传包**：支持**手机扫二维码**与**电脑短地址 + 6 位一次性配对码**（输错 5 次熔断，无 TLS 的受信任局域网 HTTP）；自动过滤 `198.18.0.0/15`（`tomoon` / Clash fake-ip TUN）与 `IFF_POINTOPOINT` 虚拟接口。
 - **自动化测试 111 项**：GitHub Actions CI（Linux Python 3.12）自动跑全量测试并构建 `DeckBabel-decky-plugin` 产物；涵盖核心事务、安全回归、故障注入、LAN 上传、QR SVG、服务模拟、6 位配对码、LIFO 叠装与原版备份分态清理回归。
 - **严格外部配方 5 份**：覆盖 4 款 A 类游戏（SnowBot、A Story About My Uncle、1931: Scheherazade 主包与 FixPack、Tales of Maana: Lucy）。
-- **真机验收状态**：A 类 **4/4 款游戏**均已分别通过 CLI 真实目录闭环与 Decky 插件 UI 全链路闭环（含 `Scheherazade` 主包 + FixPack 双层 LIFO 叠装与逐层回滚）；GitHub Release 一键安装包与 Phase 2（B 类二进制补丁纯 Python 移植）列为后续项。
+- **真机验收状态**：A 类 **4/4 款游戏**均已分别通过 CLI 真实目录闭环与 Decky 插件 UI 全链路闭环（含 `Scheherazade` 主包 + FixPack 双层 LIFO 叠装与逐层回滚、以及独立「原版备份」分态管理分区）；按当前发布计划，**暂不发 GitHub Release，待 Phase 2 与 Phase 3 全部完成后再发布完整版**。
 
 ## 核心设计
 
@@ -54,7 +54,7 @@ DeckBabel 把 PC 端依赖 `.bat`、`.ps1` 或 `.exe` 的纯数据汉化补丁�
 ### 方式一：Decky 插件（推荐，游戏模式免 SSH / 免桌面模式）
 
 普通玩家**不需要开启 SSH 或使用命令行**：
-1. 从 GitHub Actions 产物（或后续 GitHub Release）获取 `DeckBabel-decky-plugin.zip`；
+1. 从 GitHub Actions 产物获取最新 `DeckBabel-decky-plugin.zip`（**正式 GitHub Release 将在 Phase 2 / Phase 3 完成后发布**）；
 2. 在 Steam Deck 游戏模式打开 Decky 开发者模式 → **从 ZIP / URL 安装**，重启插件加载器后在 QAM 菜单打开 **DeckBabel**；
 3. 点击「开启临时上传」：
    - **手机传包**：扫描屏幕上的二维码直接打开上传页；
@@ -126,9 +126,9 @@ python -m unittest discover -s tests
 - **Phase 1A：已完成（含 4 款 A 类游戏真实目录 CLI 闭环）**  
   离线 `core/` + `cli/`、严格 `sd-patch.json` v1、5 份脱敏外部配方、SteamOS 3.9.10 真机实装/中文渲染/回滚与 Ren'Py `.rpyc` 再生缓存修复。
 - **Phase 1B / 1B.2：已完成（Decky v4 插件与 4/4 游戏 UI 全链路真机通关）**  
-  免 root Decky Loader `v4.0.0` 插件、GitHub Actions 自动构建、手机二维码 + 电脑短地址 6 位一次性配对码、`~/Downloads` 一键导入、固定端口 `18421`、设置与维护面板、LIFO 栈式叠装、卡片内联中文报错、回滚可选删除原版备份、代理虚拟网卡过滤、`CLOCK_BOOTTIME` 休眠自动关停，以及全部 4 款 A 类游戏端到端实测通过。
-- **后续候选（Release / Phase 2 / Phase 3）**  
-  发布 GitHub Release 方便小白零 SSH 安装、纯 Python 移植 B 类专用二进制差分补丁（`35MM` / `AfterHours`），以及更高风险运行时适配与签名配方源评估。
+  免 root Decky Loader `v4.0.0` 插件、GitHub Actions 自动构建、手机二维码 + 电脑短地址 6 位一次性配对码、`~/Downloads` 一键导入、固定端口 `18421`、设置与维护面板、独立「原版备份」分态管理分区（打补丁警告拒删 / 已回滚二次确认并清理历史层备份）、LIFO 栈式叠装、卡片内联中文报错、代理虚拟网卡过滤、`CLOCK_BOOTTIME` 休眠自动关停，以及全部 4 款 A 类游戏端到端实测通过。
+- **Phase 2 & Phase 3（进行中 / 待启动）**  
+  Phase 2：纯 Python 移植 B 类专用二进制差分补丁（`35MM` / `AfterHours`）；Phase 3：评估更高风险 C 类运行时适配与签名配方源。**待 Phase 2 与 Phase 3 全部完成后，再统一发布首个完整版 GitHub Release。**
 
 ## 主要文档与验证记录
 
