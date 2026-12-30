@@ -232,13 +232,23 @@ class ArchiveReader:
         if seen != entry.file_size:
             raise ArchiveError(f"member read size mismatch for {name}: {seen} != {entry.file_size}", code="ARCHIVE_SIZE_MISMATCH")
 
-    def read_bytes(self, name: str) -> bytes:
+    def read_bytes(self, name: str, *, max_bytes: int | None = None) -> bytes:
         entry = self.get(name)
+        if max_bytes is not None and entry.file_size > max_bytes:
+            raise ArchiveError(
+                f"member {name} exceeds read limit ({entry.file_size} > {max_bytes} bytes)",
+                code="ARCHIVE_LIMIT_EXCEEDED",
+            )
         chunks = []
         seen = 0
         for chunk in self.iter_chunks(name):
-            chunks.append(chunk)
             seen += len(chunk)
+            if max_bytes is not None and seen > max_bytes:
+                raise ArchiveError(
+                    f"member {name} exceeds read limit (> {max_bytes} bytes)",
+                    code="ARCHIVE_LIMIT_EXCEEDED",
+                )
+            chunks.append(chunk)
         if seen != entry.file_size:
             raise ArchiveError(f"member read size mismatch for {name}", code="ARCHIVE_SIZE_MISMATCH")
         return b"".join(chunks)

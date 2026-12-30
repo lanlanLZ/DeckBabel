@@ -30,15 +30,27 @@ def detect_traits(reader: ArchiveReader) -> list[str]:
     return sorted(traits)
 
 
+MAX_MANIFEST_BYTES = 2 * 1024 * 1024
+
+
 def _manifest_raw(reader: ArchiveReader, manifest_path: str | Path | None) -> tuple[bytes | None, str]:
     if manifest_path is not None:
         try:
-            raw = Path(manifest_path).read_bytes()
+            p = Path(manifest_path)
+            if p.stat().st_size > MAX_MANIFEST_BYTES:
+                raise ManifestError(f"manifest exceeds {MAX_MANIFEST_BYTES} byte limit: {manifest_path}", code="MANIFEST_TOO_LARGE")
+            with p.open("rb") as fh:
+                raw = fh.read(MAX_MANIFEST_BYTES + 1)
+            if len(raw) > MAX_MANIFEST_BYTES:
+                raise ManifestError(f"manifest exceeds {MAX_MANIFEST_BYTES} byte limit: {manifest_path}", code="MANIFEST_TOO_LARGE")
         except OSError as exc:
             raise ManifestError(f"cannot read manifest: {manifest_path}: {exc}") from exc
         return raw, "external"
     if "sd-patch.json" in reader.entries and not reader.entries["sd-patch.json"].is_dir:
-        return reader.read_bytes("sd-patch.json"), "archive-root"
+        try:
+            return reader.read_bytes("sd-patch.json", max_bytes=MAX_MANIFEST_BYTES), "archive-root"
+        except CoreError as exc:
+            raise ManifestError(f"embedded sd-patch.json rejected: {exc.message}", code="MANIFEST_TOO_LARGE") from exc
     return None, "none"
 
 

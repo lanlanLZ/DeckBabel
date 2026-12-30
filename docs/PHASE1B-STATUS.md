@@ -1,0 +1,34 @@
+# Phase 1B 当前状态（Milestone 1B-Offline 已完成）
+
+> 日期：2026-12-30  
+> 结论：**Phase 1B 离线后端、最小 LAN 安全传包、纯 Python QR 生成器、Decky v4 前端源码骨架与三方评审闭环已完成（Milestone 1B-Offline）；联网前端构建与 Steam Deck 游戏模式实机联调（Milestone 1B-Live）待环境就绪后执行。**
+
+## 1. 三方协作闭环
+
+1. **Antigravity**：起草 [RFC-0002-phase1b-decky-lan-upload.md](RFC-0002-phase1b-decky-lan-upload.md)，并完成 `core/` 小修、`decky-plugin/` 全部代码与测试。
+2. **Gemini Neon（独立对抗性安全复审）**：产出 [gemini-review-phase1b-rfc.md](gemini-review-phase1b-rfc.md)（3×P0 / 5×P1 / 3×P2，结论 Conditional Approval）。
+3. **DSH（独立事实/安全/Decky v4 核查）**：产出 [dsh-review-phase1b-rfc.md](dsh-review-phase1b-rfc.md)（4×P0 / 7×P1 / 5×P2），独立实测揭露了 `core/classifier.py` 带合法清单仍放行额外 `evil.dll` 与 npm `@decky/api 1.2.0` / `@decky/ui 5.x` 依赖冲突等关键事实。
+4. **整合修订（RFC-0002 v1.1）**：全部 P0 与高优 P1 均已合入代码并补充回归测试，见 [RFC-0002 §8](RFC-0002-phase1b-decky-lan-upload.md#8-三方评审整合定稿修订摘要2026-12-30)。
+
+## 2. 已交付内容（Milestone 1B-Offline）
+
+- **`core/` 安全加固与小修**：
+  - `core/archive_zip.py` / `core/classifier.py`：`read_bytes(..., max_bytes=2 MiB)` 硬上限，覆盖外部清单与 ZIP 根内嵌 `sd-patch.json`。
+  - `core/tx_engine.py`：`rollback --purge-backup` 后安全清理空的 `<patch_id>` 与 `<appid>` 父目录（`lstat` + 非 symlink + 严格限定于 `backup_root` 内）。
+- **`decky-plugin/backend/`（纯 Python 3.10+ 标准库、零 Decky 依赖）**：
+  - `net_interfaces.py`：IPv4-only 枚举，过滤 `198.18.0.0/15`（`tomoon` `Meta`）、`IFF_LOOPBACK`、`IFF_POINTOPOINT` 及虚拟接口前缀。
+  - `qr_svg.py`：ISO/IEC 18004 Byte Mode ECC-M V1–V10 纯 Python QR Code SVG 生成器（4 模块白底静区）。
+  - `recipe_store.py`：严格加载并确定性匹配本地内置与用户导入的 A 类 `sd-patch.json`。
+  - `lan_upload.py`：最小临时 LAN 上传 HTTP 服务（无 TLS 受信任局域网）：严格 `Host`/`Origin`、禁 CORS、精确路由正则、CSP `nonce`、无 `Server` 头、有界连接（≤6）与自定义 8 KiB/32 行读头、`Expect: 100-continue` 后置校验、双槽位配额、`/favicon.ico` 降噪与累计熔断、活跃 socket 取消与锁内提交双检、`CLOCK_BOOTTIME` 休眠检测、危险载荷特征降级拒绝。
+  - `service.py`：单写锁串行化、必填一次性 `confirm_token`（存哈希、绑定 `plan_digest` 等全要素、pop-before-verify）、确定性配方优先级、`/proc` 游戏运行检测 fail-closed（覆盖 `apply` / `rollback` / `recover_all`）。
+- **`decky-plugin/main.py`**：Decky Loader v4 极薄异步壳（`flags: []` 免 root、统一 `{ ok, data, error }` 信封、`asyncio.to_thread`）。
+- **`decky-plugin/src/` 与工程配置**：锁定 `@decky/api: 1.1.3`、`@decky/ui: 4.11.0`、`@decky/rollup: 1.0.2`，完成 `UploadPanel` / `InboxPanel` / `PreviewModal` / `GamesPanel` 静态源码骨架（**未编译**）。
+- **测试**：新增 4 个 Phase 1B 测试文件（15 项测试），全量 `python -m unittest discover -s tests` 覆盖安全与回归（详见提交说明）。
+
+## 3. 未验证项（Milestone 1B-Live 待办）
+
+- [ ] 在具备 Node 18+ / pnpm 9+ 的环境执行 `pnpm install && pnpm run typecheck && pnpm run build`，产出 `dist/index.js` 并提交 lockfile；
+- [ ] 在 Steam Deck 实机 Decky Loader `v4.0.0` 下验证插件加载、`_unload`/`_uninstall` 生命周期与 QAM 暗色面板排版；
+- [ ] 启用 `tomoon` 虚拟网卡状态下实测确认仅展示 `wlan0`，并用真实手机摄像头扫码验证二维码与局域网传真包全链路（`预览 → 确认 → 进游戏验中文 → 回滚`）；
+- [ ] 实机验证 `SteamClient.System.RegisterForOnSuspendRequest` 与按电源键休眠唤醒后监听端口立即关闭；
+- [ ] 经 DSH / 用户终验后再推送至 GitHub 公开仓库。

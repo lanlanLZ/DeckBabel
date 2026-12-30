@@ -844,6 +844,20 @@ class TransactionEngine:
             tx_dir = self._purgeable_backup_tx_dir(appid, state)
             if tx_dir is not None:
                 shutil.rmtree(tx_dir, ignore_errors=False)
+                # Best-effort remove empty <patch_id> and <appid> parents strictly inside backup_root.
+                stored_root = state.get("backup_root")
+                backup_root = Path(stored_root) if isinstance(stored_root, str) and stored_root else tx_dir.parents[2]
+                for parent in (tx_dir.parent, tx_dir.parent.parent):
+                    try:
+                        if parent == backup_root:
+                            break
+                        parent.relative_to(backup_root)
+                        pst = lstat_or_none(parent)
+                        if pst is None or is_link_like(parent, pst) or not stat.S_ISDIR(pst.st_mode):
+                            break
+                        parent.rmdir()
+                    except (ValueError, OSError):
+                        break
             st = self.store.load_state(appid)
             if st is not None:
                 st["backup_purged"] = True

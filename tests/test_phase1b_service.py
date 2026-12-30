@@ -1,0 +1,241 @@
+import asyncio
+import hashlib
+import importlib.util
+import io
+import json
+import socket
+import sys
+import tempfile
+import types
+import unittest
+import zipfile
+from pathlib import Path
+
+from core.errors import PlanError, TransactionError
+
+_ROOT = Path(__file__).resolve().parents[1]
+_BACKEND_DIR = _ROOT / "decky-plugin" / "backend"
+
+
+def _load_backend_service():
+    pkg_name = "decky_plugin_backend"
+    if pkg_name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(
+            pkg_name,
+            _BACKEND_DIR / "__init__.py",
+            submodule_search_locations=[str(_BACKEND_DIR)],
+        )
+        pkg = importlib.util.module_from_spec(spec)
+        sys.modules[pkg_name] = pkg
+        spec.loader.exec_module(pkg)
+    return importlib.import_module(f"{pkg_name}.service")
+
+
+svc_mod = _load_backend_service()
+
+
+def _make_fake_steam(root: Path, appid: int, installdir: str, name: str, buildid: str = "100") -> Path:
+    steamapps = root / "steamapps"
+    game_dir = steamapps / "common" / installdir
+    (game_dir / "data").mkdir(parents=True, exist_ok=True)
+    (steamapps / "libraryfolders.vdf").write_text(
+        f'"libraryfolders"\n{{\n  "0"\n  {{\n    "path" "{root.as_posix()}"\n  }}\n}}\n',
+        encoding="utf-8",
+    )
+    (steamapps / f"appmanifest_{appid}.acf").write_text(
+        f'"AppState"\n{{\n  "appid" "{appid}"\n  "name" "{name}"\n  "installdir" "{installdir}"\n  "buildid" "{buildid}"\n}}\n',
+        encoding="utf-8",
+    )
+    return game_dir
+
+
+def _put_raw(ip: str, port: int, token: str, kind: str, name: str, data: bytes) -> tuple[int, dict]:
+    req = (
+        f"PUT /u/{token}/upload?kind={kind}&name={name} HTTP/1.1\r\n"
+        f"Host: {ip}:{port}\r\n"
+        f"Origin: http://{ip}:{port}\r\n"
+        f"Content-Length: {len(data)}\r\n"
+        f"Content-Type: application/octet-stream\r\n\r\n"
+    ).encode("ascii") + data
+    with socket.create_connection((ip, port), timeout=5) as s:
+        s.sendall(req)
+        chunks = []
+        while True:
+            b = s.recv(4096)
+            if not b:
+                break
+            chunks.append(b)
+    raw = b"".join(chunks)
+    head, _, body = raw.partition(b"\r\n\r\n")
+    status = int(head.decode("iso-8859-1").split(" ", 2)[1])
+    return status, json.loads(body.decode("utf-8"))
+
+
+def _make_zip(entries: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for k, v in entries.items():
+            zf.writestr(k, v)
+    return buf.getvalue()
+
+
+class Phase1BServiceTests(unittest.TestCase):
+    def test_end_to_end_upload_match_preview_confirm_rollback_and_prune(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            steam_root = base / "steam"
+            game_dir = _make_fake_steam(steam_root, 4243940, "SnowBot", "SnowBot", "21982316")
+            old_bytes = b"orig content v1"
+            new_bytes = b"zh content v1"
+            (game_dir / "data" / "text.txt").write_bytes(old_bytes)
+
+            payload_zip = _make_zip({"patch/text.txt": new_bytes})
+            recipe = {
+                "schema_version": 1,
+                "id": "sd-l10n.snowbot-sim.zh-cn.v1",
+                "name": "SnowBot Sim Patch",
+                "version": "1.0.0",
+                "appid": 4243940,
+                "platforms": ["proton"],
+                "category": "A",
+                "target_builds": [],
+                "license": {"translations": "test", "code": "MIT", "notice": "test"},
+                "preconditions": [{"type": "dir_exists", "path": "data"}],
+                "actions": [{
+                    "op": "replace_file",
+                    "source": "patch/text.txt",
+                    "target": "data/text.txt",
+                    "expected_original_sha256": hashlib.sha256(old_bytes).hexdigest(),
+                    "sha256": hashlib.sha256(new_bytes).hexdigest(),
+                }],
+                "notes": "service e2e",
+            }
+            bundled = base / "bundled"
+            bundled.mkdir()
+            (bundled / "snowbot.json").write_text(json.dumps(recipe), encoding="utf-8")
+
+            running = ["not_running"]
+            svc = svc_mod.DeckBabelService(
+                base / "runtime",
+                base / "settings",
+                bundled_recipes_dir=bundled,
+                steam_root=steam_root,
+                allow_loopback_for_test=True,
+                game_running_checker=lambda _a, _d: running[0],
+            )
+            try:
+                # Start LAN upload & push zip without embedded manifest.
+                sess = svc.start_lan_upload("127.0.0.1", ttl_sec=60, single_use=True)
+                token = sess["url"].rsplit("/u/", 1)[1]
+                st, resp = _put_raw(sess["ip"], sess["port"], token, "patch", "snowbot.zip", payload_zip)
+                self.assertEqual(st, 201)
+                inbox_id = resp["upload_id"]
+
+                # Inbox auto-matches strict bundled recipe by SHA-256.
+                inbox = svc.list_inbox()
+                self.assertEqual(len(inbox), 1)
+                self.assertEqual(inbox[0]["matched_recipes"][0]["id"], recipe["id"])
+
+                # Preview returns one-shot confirm_token.
+                plan = svc.preview_apply(inbox_id, None)
+                self.assertEqual(plan["recipe_source"], "bundled")
+                ctok = plan["confirm_token"]
+                self.assertTrue(ctok)
+
+                # Missing / invalid confirm_token must fail closed.
+                with self.assertRaises(PlanError) as cm:
+                    svc.confirm_apply(inbox_id, None, "")
+                self.assertEqual(cm.exception.code, "CONFIRM_TOKEN_REQUIRED")
+                with self.assertRaises(PlanError) as cm2:
+                    svc.confirm_apply(inbox_id, None, "bad-token")
+                self.assertEqual(cm2.exception.code, "CONFIRM_TOKEN_INVALID")
+
+                # Game running blocks apply; unavailable also fails closed (DSH P0-4).
+                running[0] = "running"
+                with self.assertRaises(TransactionError) as cm3:
+                    svc.confirm_apply(inbox_id, None, ctok)
+                self.assertEqual(cm3.exception.code, "GAME_RUNNING")
+                self.assertEqual((game_dir / "data" / "text.txt").read_bytes(), old_bytes)
+
+                plan_unavail = svc.preview_apply(inbox_id, None)
+                running[0] = "unavailable"
+                with self.assertRaises(TransactionError) as cm_u:
+                    svc.confirm_apply(inbox_id, None, plan_unavail["confirm_token"])
+                self.assertEqual(cm_u.exception.code, "GAME_RUNNING_CHECK_UNAVAILABLE")
+                self.assertEqual((game_dir / "data" / "text.txt").read_bytes(), old_bytes)
+
+                # Re-preview & apply succeeds when game is closed.
+                running[0] = "not_running"
+                plan2 = svc.preview_apply(inbox_id, None)
+                res = svc.confirm_apply(inbox_id, None, plan2["confirm_token"])
+                self.assertEqual(res["status"], "installed")
+                self.assertEqual((game_dir / "data" / "text.txt").read_bytes(), new_bytes)
+
+                # Reusing confirm_token must fail.
+                with self.assertRaises(PlanError):
+                    svc.confirm_apply(inbox_id, None, plan2["confirm_token"])
+
+                # Rollback blocked while running.
+                running[0] = "running"
+                with self.assertRaises(TransactionError) as cm4:
+                    svc.rollback_game(4243940, purge_backup=True)
+                self.assertEqual(cm4.exception.code, "GAME_RUNNING")
+
+                # Rollback & purge backup restores exact bytes and removes empty parent dirs.
+                running[0] = "not_running"
+                rb = svc.rollback_game(4243940, purge_backup=True)
+                self.assertTrue(rb["backup_purged"])
+                self.assertEqual((game_dir / "data" / "text.txt").read_bytes(), old_bytes)
+                backup_root = steam_root / ".steam-deck-l10n-backups"
+                self.assertFalse((backup_root / "4243940").exists())
+
+                # Overview reports cleanly.
+                ov = svc.get_overview()
+                self.assertEqual(ov["games"][0]["status"], "rolled_back")
+                self.assertEqual(ov["pending_transactions"], [])
+            finally:
+                svc.shutdown()
+
+    def test_decky_main_py_async_rpc_envelope(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            fake_decky = types.ModuleType("decky")
+            fake_decky.DECKY_PLUGIN_RUNTIME_DIR = str(base / "rt")
+            fake_decky.DECKY_PLUGIN_SETTINGS_DIR = str(base / "st")
+            fake_decky.DECKY_PLUGIN_LOG_DIR = str(base / "lg")
+            fake_decky.logger = types.SimpleNamespace(
+                info=lambda *_a, **_k: None,
+                warning=lambda *_a, **_k: None,
+                error=lambda *_a, **_k: None,
+            )
+            old_decky = sys.modules.get("decky")
+            sys.modules["decky"] = fake_decky
+            try:
+                spec = importlib.util.spec_from_file_location(
+                    "decky_main_under_test",
+                    _ROOT / "decky-plugin" / "main.py",
+                )
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                plugin = mod.Plugin()
+
+                async def run():
+                    await plugin._main()
+                    ov = await plugin.get_overview()
+                    self.assertTrue(ov["ok"])
+                    self.assertIn("version", ov["data"])
+                    bad = await plugin.update_settings({"unknown": 1})
+                    self.assertFalse(bad["ok"])
+                    self.assertEqual(bad["error"]["code"], "INVALID_ARGUMENT")
+                    await plugin._unload()
+
+                asyncio.run(run())
+            finally:
+                if old_decky is None:
+                    sys.modules.pop("decky", None)
+                else:
+                    sys.modules["decky"] = old_decky
+
+
+if __name__ == "__main__":
+    unittest.main()

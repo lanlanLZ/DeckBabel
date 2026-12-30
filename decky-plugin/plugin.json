@@ -1,0 +1,11 @@
+{
+  "name": "DeckBabel",
+  "author": "lanlanLZ",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["localization", "utility", "steam-deck", "zh-cn"],
+    "description": "Rootless, deterministic, transactional localization patch manager for Steam Deck (A-class data patches only).",
+    "image": "https://raw.githubusercontent.com/lanlanLZ/DeckBabel/main/docs/assets/logo.svg"
+  }
+}
