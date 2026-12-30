@@ -25,11 +25,38 @@ import { PreviewModal } from "./components/PreviewModal";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { UploadPanel } from "./components/UploadPanel";
 
+const formatRpcError = (code: string, message: string): string => {
+  if (code === "PRECONDITION_FAILED" && message.includes("game/fonts/cn.ttf")) {
+    return "缺少中文字体 game/fonts/cn.ttf，请先安装对应的汉化主包后再叠装 FixPack！";
+  }
+  if (code === "PRECONDITION_FAILED") {
+    return `前置条件未满足：${message}`;
+  }
+  if (code === "ALREADY_MANAGED") {
+    return "该补丁已经安装过啦，如需重装请先回滚。";
+  }
+  if (code === "LAYER_CONFLICT") {
+    return `与已安装补丁存在文件冲突，无法叠装：${message}`;
+  }
+  if (code === "GAME_RUNNING") {
+    return "检测到游戏正在运行，请先退出游戏后再操作。";
+  }
+  if (code === "GAME_RUNNING_CHECK_UNAVAILABLE") {
+    return "无法确认游戏是否已关闭，已暂停写入以保护存档与文件。";
+  }
+  if (code === "ORIGINAL_HASH_MISMATCH") {
+    return `原版文件版本/哈希不匹配，已安全拦截：${message}`;
+  }
+  return `${code}: ${message}`;
+};
+
 const Content = () => {
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [downloads, setDownloads] = useState<DownloadEntry[]>([]);
   const [plan, setPlan] = useState<{ inboxId: string; recipeId: string | null; data: ApplyPlan } | null>(null);
   const [latestPatchId, setLatestPatchId] = useState<string | null>(null);
+  const [itemErrors, setItemErrors] = useState<Record<string, string>>({});
+  const [gameErrors, setGameErrors] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState<boolean>(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -87,12 +114,19 @@ const Content = () => {
     setBusy(true);
     setMessage(null);
     setLatestPatchId(null);
+    setItemErrors((prev) => {
+      const next = { ...prev };
+      delete next[inboxId];
+      return next;
+    });
     try {
       const res = await previewApply(inboxId, recipeId);
       if (res.ok && res.data) {
         setPlan({ inboxId, recipeId, data: res.data });
       } else if (res.error) {
-        setMessage(`${res.error.code}: ${res.error.message}`);
+        const friendly = formatRpcError(res.error.code, res.error.message);
+        setItemErrors((prev) => ({ ...prev, [inboxId]: friendly }));
+        setMessage(friendly);
       }
     } finally {
       setBusy(false);
@@ -169,6 +203,11 @@ const Content = () => {
   const handleRollback = async (appid: number, purge: boolean) => {
     setBusy(true);
     setMessage(null);
+    setGameErrors((prev) => {
+      const next = { ...prev };
+      delete next[appid];
+      return next;
+    });
     try {
       const res = await rollbackGame(appid, purge);
       if (res.ok && res.data) {
@@ -177,7 +216,9 @@ const Content = () => {
         );
         await refresh(false);
       } else if (res.error) {
-        setMessage(`${res.error.code}: ${res.error.message}`);
+        const friendly = formatRpcError(res.error.code, res.error.message);
+        setGameErrors((prev) => ({ ...prev, [appid]: friendly }));
+        setMessage(friendly);
       }
     } finally {
       setBusy(false);
@@ -266,6 +307,7 @@ const Content = () => {
             items={overview?.inbox ?? []}
             downloads={downloads}
             busy={busy}
+            itemErrors={itemErrors}
             onPreview={handlePreview}
             onDelete={handleDeleteInbox}
             onRefreshDownloads={() => void refreshDownloads()}
@@ -275,6 +317,7 @@ const Content = () => {
             games={overview?.games ?? []}
             pendingCount={overview?.pending_transactions.length ?? 0}
             busy={busy}
+            gameErrors={gameErrors}
             onRollback={handleRollback}
             onRecoverAll={handleRecover}
           />

@@ -6,6 +6,7 @@ interface Props {
   items: InboxItem[];
   downloads: DownloadEntry[];
   busy: boolean;
+  itemErrors: Record<string, string>;
   onPreview: (inboxId: string, recipeId: string | null) => void;
   onDelete: (inboxId: string) => void;
   onRefreshDownloads: () => void;
@@ -22,6 +23,7 @@ export const InboxPanel = ({
   items,
   downloads,
   busy,
+  itemErrors,
   onPreview,
   onDelete,
   onRefreshDownloads,
@@ -95,6 +97,11 @@ export const InboxPanel = ({
                 {item.inspect && !item.inspect.supported && item.inspect.reason && !canPreview && (
                   <div style={{ fontSize: "11px", color: "#f28b82" }}>
                     拒绝原因：{item.inspect.reason}
+                  </div>
+                )}
+                {itemErrors[item.id] && (
+                  <div style={{ fontSize: "11px", color: "#f28b82", lineHeight: 1.4, wordBreak: "break-word" }}>
+                    {itemErrors[item.id]}
                   </div>
                 )}
                 {canPreview && matched.length > 1 ? (

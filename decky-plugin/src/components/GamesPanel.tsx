@@ -6,6 +6,7 @@ interface Props {
   games: GameEntry[];
   pendingCount: number;
   busy: boolean;
+  gameErrors: Record<number, string>;
   onRollback: (appid: number, purge: boolean) => void;
   onRecoverAll: () => void;
 }
@@ -20,7 +21,7 @@ const STATUS_META: Record<string, { label: string; color: string }> = {
   rollback_failed: { label: "回滚失败", color: "#f28b82" },
 };
 
-export const GamesPanel = ({ games, pendingCount, busy, onRollback, onRecoverAll }: Props) => {
+export const GamesPanel = ({ games, pendingCount, busy, gameErrors, onRollback, onRecoverAll }: Props) => {
   const [confirmAppid, setConfirmAppid] = useState<number | null>(null);
   const [purgeBackup, setPurgeBackup] = useState<boolean>(false);
 
@@ -59,6 +60,11 @@ export const GamesPanel = ({ games, pendingCount, busy, onRollback, onRecoverAll
                     ? `（改动 ${g.modified_targets.length} 项）`
                     : ""}
                 </div>
+                {gameErrors[g.appid] && (
+                  <div style={{ fontSize: "11px", color: "#f28b82", lineHeight: 1.4, wordBreak: "break-word" }}>
+                    {gameErrors[g.appid]}
+                  </div>
+                )}
                 {canRollback && !confirming && (
                   <ButtonItem
                     layout="below"
