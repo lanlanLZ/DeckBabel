@@ -1,7 +1,7 @@
-# Phase 1B 当前状态（Milestone 1B-Offline 已完成）
+# Phase 1B 当前状态（已收口：离线与 Steam Deck 游戏模式真机全链路验收通过）
 
 > 日期：2026-12-30  
-> 结论：**Phase 1B 离线后端、最小 LAN 安全传包、纯 Python QR 生成器、Decky v4 前端源码骨架与三方评审闭环已完成（Milestone 1B-Offline）；联网前端构建与 Steam Deck 游戏模式实机联调（Milestone 1B-Live）待环境就绪后执行。**
+> 结论：**Phase 1B 已完整收口——Decky Loader `v4.0.0` 免 root 插件、GitHub Actions 自动构建、手机扫码与电脑短地址 + 6 位配对码双路传包、休眠自动关停、以及 SnowBot 真实补丁包「上传 → 自动匹配 → 预览 → 确认安装 → 进游戏中文 → 一键回滚」全链路均已在 Steam Deck 实机验证通过。**
 
 ## 1. 三方协作闭环
 
@@ -41,8 +41,8 @@
 - [x] 电源键休眠再唤醒后上传会话与二维码自动关闭。
 - 详见 [deck-phase1b-live-decky-2026-12-30.md](../research/deck-phase1b-live-decky-2026-12-30.md)。
 
-## 5. 待完成（Phase 1B.1 体验打磨与全链路收口）
+## 5. Phase 1B.1 收口结果与后续方向
 
-- [x] 新增 **「短地址 + 6 位一次性配对码」**（`GET /` + `POST /pair`，输错 5 次即熔断关闭，与手机二维码并存；电脑浏览器无需手机转一手即可直传）；
-- [ ] 等 GitHub Actions 重建最新 `DeckBabel-decky-plugin.zip` 后，在 Deck 上实测一次电脑直输配对码上传 → `预览安装计划` → `确认执行事务安装` → `进游戏验中文` → `回滚原版` 闭环；
-- [ ] 后续小白体验增强：GitHub Release / Decky Store 一键安装（**普通用户完全不需要 SSH**）、可选「桌面模式从 `~/Downloads` 一键导入」与可选固定端口。
+- [x] 新增 **「短地址 + 6 位一次性配对码」**（`GET /` + `POST /pair`，输错 5 次即熔断关闭，与手机二维码并存）；
+- [x] GitHub Actions 重建 `DeckBabel-decky-plugin_(1).zip` 并部署至 Steam Deck，实测完成 **电脑直连配对码上传 `SnowBot汉化补丁_v1.0.zip` → 自动匹配 → 预览安装计划 → 确认执行事务安装 → 进游戏有中文 → 一键回滚原版（中文恢复无）** 全链路闭环；
+- [ ] 后续可选：发布 GitHub Release（让普通玩家通过 Decky 开发者模式零 SSH 安装）、在插件 UI 下扩测 ASAMU / Scheherazade / Tales of Maana、增加可选固定端口或 `~/Downloads` 导入、进入 Phase 2（B 类二进制补丁纯 Python 移植）。
